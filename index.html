@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payslip Tools — Salary Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#09090b;--s:#111114;--s2:#18181b;--s3:#222225;--bd:rgba(255,255,255,.06);--bd2:rgba(255,255,255,.1);
+  --tx:#fafafa;--tx2:#a1a1aa;--tx3:#52525b;
+  --bl:#6366f1;--bl2:#818cf8;--blg:linear-gradient(135deg,#6366f1,#8b5cf6);
+  --gn:#22c55e;--gn2:#4ade80;--gng:linear-gradient(135deg,#22c55e,#10b981);
+  --rd:#ef4444;--rd2:#f87171;
+  --or:#f59e0b;--or2:#fbbf24;
+  --pu:#a78bfa;--pu2:#c4b5fd;
+  --r:16px;--rs:10px;
+  --glass:rgba(255,255,255,.03);--glass2:rgba(255,255,255,.05)
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;font-size:14px;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 30% 20%,rgba(99,102,241,.04),transparent 50%),radial-gradient(circle at 70% 80%,rgba(139,92,246,.03),transparent 50%);pointer-events:none;z-index:0}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:10px}
+.wrap{max-width:720px;margin:0 auto;padding:20px;position:relative;z-index:1}
+
+/* Header */
+.hdr{text-align:center;margin-bottom:28px;padding-top:16px}
+.hdr-logo{width:48px;height:48px;border-radius:14px;background:var(--blg);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;box-shadow:0 0 32px rgba(99,102,241,.25)}
+.hdr-logo svg{width:24px;height:24px;stroke:#fff;stroke-width:2;fill:none}
+.hdr h1{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px}
+.hdr p{font-size:13px;color:var(--tx3)}
+
+/* Mode tabs */
+.mode-tabs{display:flex;gap:6px;margin-bottom:20px;background:var(--s);border:1px solid var(--bd);border-radius:var(--r);padding:4px}
+.mode-tab{flex:1;padding:12px;border-radius:12px;text-align:center;cursor:pointer;transition:.2s;font-weight:600;font-size:13px;color:var(--tx3)}
+.mode-tab:hover{color:var(--tx2)}
+.mode-tab.active{background:var(--blg);color:#fff;box-shadow:0 2px 12px rgba(99,102,241,.2)}
+.mode-tab .mt-icon{display:block;font-size:20px;margin-bottom:4px}
+.mode-tab .mt-desc{font-size:10px;font-weight:400;opacity:.7;margin-top:2px}
+
+/* Cards */
+.cd{background:var(--s);border:1px solid var(--bd);border-radius:var(--r);padding:20px;margin-bottom:16px;overflow:hidden}
+.cd h3{font-size:13px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+
+/* Upload zone */
+.upload-zone{border:2px dashed var(--bd2);border-radius:var(--r);padding:36px 20px;text-align:center;cursor:pointer;transition:.3s;position:relative}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--bl);background:rgba(99,102,241,.04)}
+.upload-zone .uz-icon{width:52px;height:52px;border-radius:14px;background:var(--glass2);border:1px solid var(--bd);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px}
+.upload-zone .uz-icon svg{width:22px;height:22px;stroke:var(--bl2);stroke-width:1.8;fill:none}
+.upload-zone h4{font-size:14px;font-weight:700;margin-bottom:4px}
+.upload-zone p{font-size:11px;color:var(--tx3);line-height:1.5}
+.upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;font-family:'Geist Mono',monospace}
+.badge-gn{background:rgba(34,197,94,.1);color:var(--gn2)}
+.badge-bl{background:rgba(99,102,241,.1);color:var(--bl2)}
+.badge-or{background:rgba(245,158,11,.1);color:var(--or2)}
+.badge-rd{background:rgba(239,68,68,.1);color:var(--rd2)}
+.badge-pu{background:rgba(167,139,250,.1);color:var(--pu2)}
+
+/* Field rows */
+.field-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--s2);border:1px solid var(--bd);border-radius:var(--rs);margin-bottom:5px;font-size:13px;transition:.2s}
+.field-row:hover{border-color:var(--bd2)}
+.field-row .f-label{color:var(--tx3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;min-width:120px;flex-shrink:0}
+.field-row .f-value{font-family:'Geist Mono',monospace;font-weight:600;flex:1}
+.field-row .f-source{font-size:9px;color:var(--tx3);font-family:'Geist Mono',monospace;background:var(--glass2);padding:2px 8px;border-radius:10px;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.f-conf{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.f-conf svg{width:12px;height:12px;stroke-width:2.5}
+.f-conf-hi{background:rgba(34,197,94,.15)}.f-conf-hi svg{stroke:var(--gn2)}
+.f-conf-med{background:rgba(245,158,11,.15)}.f-conf-med svg{stroke:var(--or2)}
+.f-conf-lo{background:rgba(239,68,68,.15)}.f-conf-lo svg{stroke:var(--rd2)}
+
+/* Compare rows — the key Check Mode UI */
+.cmp-row{display:grid;grid-template-columns:130px 1fr 1fr 60px;gap:8px;padding:10px 14px;font-size:12px;border-bottom:1px solid var(--bd);align-items:center}
+.cmp-row:last-child{border-bottom:none}
+.cmp-hdr{font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.3px;font-size:9px;background:var(--s2);border-radius:var(--rs) var(--rs) 0 0;padding:10px 14px}
+.cmp-label{color:var(--tx2);font-weight:600;font-size:11px}
+.cmp-val{font-family:'Geist Mono',monospace;font-weight:600;text-align:right}
+.cmp-diff{font-family:'Geist Mono',monospace;font-weight:700;font-size:11px;text-align:right;border-radius:6px;padding:2px 6px}
+.cmp-ok{color:var(--gn2);background:rgba(34,197,94,.08)}
+.cmp-warn{color:var(--or2);background:rgba(245,158,11,.08)}
+.cmp-err{color:var(--rd2);background:rgba(239,68,68,.08)}
+
+/* Q&A step cards */
+.qa-step{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rs);padding:16px;margin-bottom:10px}
+.qa-step .qa-q{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.qa-step .qa-hint{font-size:11px;color:var(--tx3);margin-bottom:10px;line-height:1.5}
+.qa-opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.qa-opt{padding:8px 14px;border:1.5px solid var(--bd);border-radius:var(--rs);font-size:12px;font-weight:600;cursor:pointer;transition:.15s;background:var(--s)}
+.qa-opt:hover{border-color:var(--bl);background:rgba(99,102,241,.04)}
+.qa-opt.sel{border-color:var(--bl);background:rgba(99,102,241,.08);color:var(--bl2)}
+
+/* Info box */
+.ib{padding:10px 12px;border-radius:var(--rs);font-size:11px;line-height:1.5;margin-bottom:12px}
+.ib-bl{background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.1);color:var(--bl2)}
+.ib-or{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.1);color:var(--or2)}
+.ib-gn{background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.1);color:var(--gn2)}
+.ib-rd{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.1);color:var(--rd2)}
+
+/* Summary stat grid */
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:540px){.sg{grid-template-columns:repeat(4,1fr)}}
+.st{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:14px}
+.st-l{font-size:10px;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.st-v{font-size:18px;font-weight:800;font-family:'Geist Mono',monospace;letter-spacing:-.5px}
+.st-s{font-size:10px;color:var(--tx3);margin-top:3px;font-family:'Geist Mono',monospace}
+
+/* Buttons */
+.btn{padding:8px 16px;border:none;border-radius:var(--rs);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s;display:inline-flex;align-items:center;gap:5px}
+.bp{background:var(--blg);color:#fff;box-shadow:0 2px 10px rgba(99,102,241,.15)}.bp:hover{box-shadow:0 4px 16px rgba(99,102,241,.3);transform:translateY(-1px)}
+.bg2{background:var(--s2);color:var(--tx2);border:1px solid var(--bd)}.bg2:hover{background:var(--s3);color:var(--tx)}
+.bgn{background:var(--gng);color:#fff}.bgn:hover{transform:translateY(-1px)}
+.brd{background:rgba(239,68,68,.1);color:var(--rd2);border:1px solid rgba(239,68,68,.15)}.brd:hover{background:rgba(239,68,68,.15)}
+
+/* Progress */
+.prog-bar{height:4px;background:var(--s3);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;background:var(--blg);transition:width .5s ease}
+.spinner{width:24px;height:24px;border:3px solid var(--s3);border-top-color:var(--bl);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{animation:fadeUp .35s ease}
+
+/* Raw text toggle */
+.raw-text{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rs);padding:12px;font-family:'Geist Mono',monospace;font-size:10px;color:var(--tx3);max-height:180px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;line-height:1.6}
+
+/* Config JSON */
+.config-block{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rs);padding:14px;font-family:'Geist Mono',monospace;font-size:11px;max-height:280px;overflow-y:auto;white-space:pre-wrap;color:var(--gn2);line-height:1.6}
+
+/* Learn grid */
+.learn-grid{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:12px;padding:14px;background:var(--glass2);border:1px solid var(--bd);border-radius:var(--rs)}
+.learn-grid .lg-l{color:var(--tx3);font-size:11px}.learn-grid .lg-v{font-family:'Geist Mono',monospace;font-weight:600;text-align:right}
+
+/* Responsive */
+@media(max-width:480px){
+  .field-row{flex-wrap:wrap;gap:6px}.field-row .f-label{min-width:100%;font-size:10px}
+  .cmp-row{grid-template-columns:100px 1fr 1fr 50px;font-size:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="hdr-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg></div>
+    <h1>Payslip Tools</h1>
+    <p>Setup your app from a payslip, or check your pay each month</p>
+  </div>
+
+  <!-- Mode selector -->
+  <div class="mode-tabs" id="modeTabs">
+    <div class="mode-tab active" onclick="setMode('setup')">
+      <span class="mt-icon">&#9881;</span>
+      <div>Setup</div>
+      <div class="mt-desc">Auto-configure from payslip</div>
+    </div>
+    <div class="mode-tab" onclick="setMode('check')">
+      <span class="mt-icon">&#9745;</span>
+      <div>Check</div>
+      <div class="mt-desc">Compare predicted vs actual</div>
+    </div>
+    <div class="mode-tab" onclick="setMode('calendar')">
+      <span class="mt-icon">&#128197;</span>
+      <div>Calendar</div>
+      <div class="mt-desc">Import period dates</div>
+    </div>
+  </div>
+
+  <!-- Main content area -->
+  <div id="mainArea"></div>
+
+  <!-- Processing -->
+  <div id="processingCard" class="cd" style="display:none;text-align:center;padding:40px 20px">
+    <div class="spinner"></div>
+    <p style="margin-top:14px;font-size:13px;color:var(--tx2)" id="procMsg">Extracting text...</p>
+    <div class="prog-bar" style="max-width:300px;margin:14px auto 0"><div class="prog-fill" id="procBar" style="width:0%"></div></div>
+  </div>
+
+  <!-- Demo area -->
+  <div id="demoArea" style="text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid var(--bd)">
+    <p style="font-size:11px;color:var(--tx3);margin-bottom:10px">No payslip handy? Try demos:</p>
+    <button class="btn bg2" onclick="loadDemo(1)">NHS Band 5</button>
+    <button class="btn bg2" onclick="loadDemo(2)" style="margin-left:4px">Office Salaried</button>
+    <button class="btn bg2" onclick="loadDemo(3)" style="margin-left:4px">Shift Worker</button>
+    <button class="btn bg2" onclick="loadDemo(4)" style="margin-left:4px">Shift + OT Mix</button>
+  </div>
+</div>
+<script>
+// ═══════════════════════════════════════════
+// PAYSLIP TOOLS ENGINE
+// ═══════════════════════════════════════════
+var P='\u00A3',mode='setup',parsed=null,qaStep=0,qaData={},calendarData=null;
+
+// Simulated app prediction data for Check Mode demos
+var demoPredictions={
+  1:{basicPay:2623.89,shiftAllow:655.97,ot150:311.40,bankHolPay:294.10,grossPay:3885.36,tax:498.72,ni:321.16,pension:186.30,studentLoan:128.45,unionSub:15.20,totalDed:1149.83,netPay:2735.53},
+  2:{basicPay:3333.33,bonus:1200,mileage:450,grossPay:4983.33,tax:789.67,ni:389.52,pension:166.67,totalDed:1345.86,netPay:3637.47},
+  3:{basicPay:2450.50,shiftAllow:816.80,ot133:202.76,ot150:87.00,ot200:232.00,rcDays:116.00,grossPay:3905.06,tax:546.89,ni:350.24,pension:147.03,studentLoan:96.78,cycleScheme:42.50,totalDed:1183.44,netPay:2721.62},
+  4:{basicPay:3945.33,shiftAllow:1824.77,sickPay:262.63,holPrem:89.88,ot133:77.80,ot300:52.53,salaryAdj:11.67,grossPay:5131.44,tax:1002.06,ni:270.13,totalDed:1272.19,netPay:3859.25}
+};
+// Simulated: which prediction set to use, user can select
+var checkPeriod=0,checkPrediction=null;
+
+// ═══ LABEL DICTIONARY ═══
+// Layer 1: Exact regex patterns (high confidence)
+// Layer 2: Keyword scoring (medium confidence) — each field has weighted keywords
+// Layer 3: Rate detection — OT tiers identified by multiplier in the text
+var LABELS=[
+  {field:'basicPay',section:'payment',patterns:[/basic\s*(?:pay|salary)/i,/base\s*(?:pay|salary)/i,/standard\s*pay/i,/contracted\s*pay/i,/^salary$/i,/monthly\s*salary/i,/^basic$/i],keywords:{basic:3,pay:1,salary:3,contracted:2,standard:1,monthly:1}},
+  {field:'shiftAllow',section:'payment',patterns:[/shift\s*(?:allowance|enhancement|premium|supplement)/i,/unsocial\s*(?:hours?|hrs?|pay|enhancement|allowance)/i,/night\s*(?:enhancement|premium|allowance|duty)/i,/afc\s*unsocial/i,/enhancements?$/i,/anti[- ]?social/i,/weekend\s*(?:enhancement|premium|allowance)/i,/evening\s*(?:enhancement|allowance)/i,/^sh\s*@\s*[\d\.]+\s*%/i],keywords:{shift:3,unsocial:4,enhancement:3,allowance:2,night:2,premium:2,supplement:2,antisocial:4,banding:3,weekend:2,evening:2,afc:2,enhancements:3,band:1,sh:2}},
+  {field:'overtime',section:'payment',patterns:[/^overtime$/i,/^over\s*time$/i,/^o[\/ ]?t\s*(?:pay|payment|hours)?$/i,/additional\s*hours/i,/extra\s*hours/i],keywords:{overtime:5,additional:2,extra:2,excess:2}},
+  {field:'ot133',section:'payment',patterns:[/ot?\s*@?\s*1[\.\s]*3{1,4}/i,/time\s*(?:and\s*(?:a\s*)?)?(?:one[\- ]?)?third/i,/1\.33\s*x/i],keywords:{third:4,overtime:2},rateHint:[1.33,1.3333]},
+  {field:'ot150',section:'payment',patterns:[/ot?\s*@?\s*1[\.\s]*5/i,/time\s*and\s*(?:a\s*)?half/i,/1\.5\s*x/i],keywords:{half:4,overtime:2},rateHint:[1.5]},
+  {field:'ot200',section:'payment',patterns:[/ot?\s*@?\s*2[\.\s]*0?/i,/double\s*time/i,/2\.?0?\s*x/i],keywords:{double:4,overtime:2},rateHint:[2.0]},
+  {field:'ot300',section:'payment',patterns:[/ot?\s*@?\s*3[\.\s]*0?/i,/triple\s*time/i,/3\.?0?\s*x/i],keywords:{triple:4,overtime:2},rateHint:[3.0]},
+  {field:'bankHolPay',section:'payment',patterns:[/bank\s*hol/i,/public\s*hol/i,/bh\s*(?:pay|enhancement|premium)/i,/stat(?:utory)?\s*hol/i],keywords:{bank:3,holiday:3,public:2,statutory:2,bh:3}},
+  {field:'holPrem',section:'payment',patterns:[/hol(?:iday)?\s*prem(?:ium)?/i,/holiday\s*supplement/i,/annual\s*leave\s*(?:premium|supplement|enhancement)/i],keywords:{holiday:2,premium:3,hol:3,prem:4,supplement:2}},
+  {field:'bonus',section:'payment',patterns:[/bonus/i,/one[\- ]?off/i,/retention/i,/performance\s*(?:pay|bonus)/i],keywords:{bonus:5,retention:3,performance:2,incentive:3,award:2}},
+  {field:'backPay',section:'payment',patterns:[/back\s*pay/i,/arrears/i,/retro/i,/underpayment/i],keywords:{back:3,arrears:4,retro:4,retrospective:4,underpayment:4}},
+  {field:'salaryAdj',section:'payment',patterns:[/salary\s*adj(?:ustment)?/i,/pay\s*adj(?:ustment)?/i,/salary\s*off(?:set)?/i],keywords:{salary:2,adj:4,adjustment:4,offset:4}},
+  {field:'holPay',section:'payment',patterns:[/holiday\s*pay/i,/annual\s*leave\s*pay/i,/hol\s*pay/i],keywords:{holiday:3,annual:2,leave:3}},
+  {field:'sickPay',section:'payment',patterns:[/sick\s*pay/i,/^ssp$/i,/^osp\b/i,/occupational\s*sick/i],keywords:{sick:4,ssp:5,osp:4,occupational:3,absence:2}},
+  {field:'mileage',section:'payment',patterns:[/mileage/i,/travel\s*(?:expenses?|allowance)/i,/car\s*allowance/i],keywords:{mileage:5,travel:3,car:2,fuel:3,motor:2}},
+  {field:'expense',section:'payment',patterns:[/expense/i,/reimbursement/i],keywords:{expense:4,reimbursement:4,reimburse:4,claim:2}},
+  {field:'onCall',section:'payment',patterns:[/on[\- ]?call/i,/standby/i,/availability/i],keywords:{call:3,standby:4,availability:4,oncall:5}},
+  {field:'rcDays',section:'payment',patterns:[/rest\s*day/i,/rd\s*working/i,/cancelled\s*rest/i],keywords:{rest:3,cancelled:3,rd:3}},
+  {field:'tax',section:'deduction',patterns:[/^(?:paye|income)\s*tax$/i,/^tax$/i,/paye/i,/income\s*tax/i],keywords:{tax:4,paye:5,income:2}},
+  {field:'ni',section:'deduction',patterns:[/national\s*insurance/i,/^ni$/i,/^n\.?i\.?$/i,/employees?\s*ni/i,/nic$/i],keywords:{national:3,insurance:3,ni:4,nic:4,employee:1}},
+  {field:'pension',section:'deduction',patterns:[/pension/i,/superannuation/i,/nhs\s*pension/i,/lgps/i],keywords:{pension:5,superannuation:5,nhs:1,lgps:4}},
+  {field:'salSacrifice',section:'pretax',patterns:[/salary\s*sacrifice/i,/sal(?:ary)?\s*sac/i,/^\w+\s+ss$/i],keywords:{sacrifice:4,ss:3,zurich:3,aviva:3,scottish:1,widows:2}},
+  {field:'studentLoan',section:'deduction',patterns:[/student\s*loan/i,/^sl\b/i,/plan\s*[1-5]/i,/postgrad(?:uate)?\s*loan/i],keywords:{student:4,loan:3,postgraduate:4,sl:3}},
+  {field:'unionSub',section:'deduction',patterns:[/union/i,/unison/i,/rcn/i,/unite/i,/gmb/i,/bma/i,/subscription/i],keywords:{union:4,unison:5,rcn:5,unite:5,gmb:5,bma:5,nasuwt:5,subscription:3,sub:2}},
+  {field:'childcare',section:'deduction',patterns:[/childcare/i,/voucher/i,/nursery/i],keywords:{childcare:5,voucher:4,nursery:4}},
+  {field:'cycleScheme',section:'deduction',patterns:[/cycle/i,/bike/i,/c2w/i,/cycle\s*to\s*work/i],keywords:{cycle:4,bike:4,c2w:5,bicycle:4}},
+  {field:'grossPay',section:'total',patterns:[/gross\s*pay/i,/total\s*(?:gross|pay(?:ments)?|earnings)/i,/gross\s*(?:earnings|salary)/i],keywords:{gross:4,total:2,earnings:2}},
+  {field:'totalDed',section:'total',patterns:[/total\s*deductions?/i,/deductions?\s*total/i],keywords:{total:3,deductions:4}},
+  {field:'netPay',section:'total',patterns:[/net\s*pay/i,/take[\- ]?home/i,/net\s*(?:salary|income|amount)/i,/amount\s*payable/i],keywords:{net:4,take:3,home:3,payable:3}},
+  {field:'taxCode',section:'info',patterns:[/tax\s*code/i]},
+  {field:'niCategory',section:'info',patterns:[/ni\s*(?:cat(?:egory)?|letter|code)/i]},
+  {field:'payDate',section:'info',patterns:[/pay\s*(?:date|day)/i,/date\s*(?:of\s*)?pay/i,/payment\s*date/i,/^paid$/i]},
+  {field:'payPeriod',section:'info',patterns:[/pay\s*period/i,/period\s*(?:no|number|end)/i,/tax\s*(?:period|month|week)/i]},
+  {field:'hoursWorked',section:'info',patterns:[/hours?\s*(?:worked|paid)/i,/total\s*hours/i,/contracted\s*hours/i]},
+  {field:'annualSalary',section:'info',patterns:[/annual\s*(?:salary|pay|rate)/i,/fte\s*(?:salary|pay)/i]},
+  {field:'hourlyRate',section:'info',patterns:[/hourly\s*rate/i,/rate\s*(?:of\s*)?pay/i,/basic\s*rate/i]},
+  {field:'taxYTD',section:'ytd',patterns:[/tax\s*(?:paid\s*)?(?:to\s*date|ytd)/i,/paye\s*(?:to\s*date|ytd)/i]},
+  {field:'niYTD',section:'ytd',patterns:[/ni\s*(?:paid\s*)?(?:to\s*date|ytd)/i]},
+  {field:'grossYTD',section:'ytd',patterns:[/gross\s*(?:pay\s*)?(?:to\s*date|ytd)/i,/taxable\s*(?:pay\s*)?ytd/i]}
+];
+
+// ═══ LAYER 2: KEYWORD SCORER ═══
+// Splits a label into words, scores against each field's keyword bank
+function keywordMatch(rawLabel){
+  var words=rawLabel.toLowerCase().replace(/[^a-z0-9\s]/g,'').split(/\s+/).filter(function(w){return w.length>1});
+  var best=null,bestScore=0;
+  LABELS.forEach(function(def){
+    if(!def.keywords)return;
+    var score=0;
+    words.forEach(function(w){
+      // Exact keyword match
+      if(def.keywords[w])score+=def.keywords[w];
+      // Partial match for longer words (e.g. "enhancements" matches "enhancement")
+      Object.keys(def.keywords).forEach(function(kw){
+        if(kw!==w&&kw.length>=4&&(w.indexOf(kw)>=0||kw.indexOf(w)>=0))score+=def.keywords[kw]*0.6;
+      });
+    });
+    if(score>bestScore){bestScore=score;best=def}
+  });
+  // Need at least score of 3 for a keyword match to count
+  return bestScore>=3?{def:best,score:bestScore,confidence:bestScore>=6?'high':(bestScore>=4?'medium':'low')}:null;
+}
+
+// ═══ LAYER 3: RATE DETECTION ═══
+// Distinguishes OT multipliers from shift allowance percentages
+// Key rule: @ with % = shift allowance, @ without % = OT multiplier
+function rateDetect(rawLabel,rawValue){
+  var combined=(rawLabel+' '+rawValue).toLowerCase();
+  var labelLower=rawLabel.toLowerCase();
+
+  // If label contains %, it's a shift allowance — NOT overtime
+  if(/%/.test(rawLabel))return null;
+
+  // Check for explicit OT prefix patterns: "OT @ 1.3333", "OT @ 3.00"
+  var otPrefixMatch=labelLower.match(/^o\.?t\.?\s*@?\s*([\d\.]+)/);
+  if(otPrefixMatch){
+    var mult=parseFloat(otPrefixMatch[1]);
+    // Map to nearest known OT tier
+    var tier=matchOTTier(mult);
+    if(tier)return{def:tier,confidence:'high',matchType:'rate'};
+  }
+
+  // Check for rate hints in the combined text (but only if no % present)
+  for(var i=0;i<LABELS.length;i++){
+    var def=LABELS[i];
+    if(!def.rateHint)continue;
+    for(var j=0;j<def.rateHint.length;j++){
+      var rate=def.rateHint[j];
+      var rStr=rate.toString().replace('.','\\.');
+      // Must match @ or "at" followed by the rate, with NO % after it
+      var rx=new RegExp('(?:@|at)\\s*'+rStr+'(?!\\s*%)','i');
+      if(rx.test(combined))return{def:def,confidence:'high',matchType:'rate'};
+    }
+  }
+
+  // Written forms (only if no % in label)
+  if(/time\s*and\s*(?:a\s*)?half|1\s*½/i.test(combined)){
+    var d=LABELS.find(function(l){return l.field==='ot150'});if(d)return{def:d,confidence:'high',matchType:'rate'}}
+  if(/double\s*time/i.test(combined)){
+    var d2=LABELS.find(function(l){return l.field==='ot200'});if(d2)return{def:d2,confidence:'high',matchType:'rate'}}
+  if(/triple\s*time/i.test(combined)){
+    var d3=LABELS.find(function(l){return l.field==='ot300'});if(d3)return{def:d3,confidence:'high',matchType:'rate'}}
+  if(/(?:time\s*(?:and\s*)?(?:a\s*)?third|one[\s-]*third)/i.test(combined)){
+    var d4=LABELS.find(function(l){return l.field==='ot133'});if(d4)return{def:d4,confidence:'high',matchType:'rate'}}
+  return null;
+}
+
+// Map a numeric multiplier to the closest OT tier field
+function matchOTTier(mult){
+  var tiers=[
+    {min:1.25,max:1.4,field:'ot133'},
+    {min:1.45,max:1.6,field:'ot150'},
+    {min:1.9,max:2.1,field:'ot200'},
+    {min:2.9,max:3.1,field:'ot300'}
+  ];
+  for(var i=0;i<tiers.length;i++){
+    if(mult>=tiers[i].min&&mult<=tiers[i].max){
+      return LABELS.find(function(l){return l.field===tiers[i].field});
+    }
+  }
+  // Unknown tier — return as generic overtime
+  return LABELS.find(function(l){return l.field==='overtime'});
+}
+
+var FIELD_NAMES={
+  basicPay:'Basic Pay',shiftAllow:'Shift Allowance',overtime:'Overtime',ot133:'OT @1.33x',
+  ot150:'OT @1.5x',ot200:'OT @2x',ot300:'OT @3x',bankHolPay:'Bank Hol Pay',bonus:'Bonus',
+  holPrem:'Holiday Premium',salaryAdj:'Salary Adjustment',
+  backPay:'Back Pay',holPay:'Holiday Pay',sickPay:'Sick Pay',mileage:'Mileage/Travel',
+  expense:'Expenses',onCall:'On-Call',rcDays:'Rest Day Working',
+  tax:'PAYE Tax',ni:'National Insurance',pension:'Pension',salSacrifice:'Salary Sacrifice',
+  studentLoan:'Student Loan',unionSub:'Union Sub',childcare:'Childcare',cycleScheme:'Cycle Scheme',
+  grossPay:'Gross Pay',totalDed:'Total Deductions',netPay:'Net Pay',
+  taxCode:'Tax Code',niCategory:'NI Category',payDate:'Pay Date',payPeriod:'Pay Period',
+  hoursWorked:'Hours Worked',annualSalary:'Annual Salary',hourlyRate:'Hourly Rate',
+  taxYTD:'Tax YTD',niYTD:'NI YTD',grossYTD:'Gross YTD'
+};
+
+// ═══ HELPERS ═══
+function parseCurrency(str){
+  if(!str)return null;var c=str.toString().trim().replace(/[\u00a3$\u20ac\s]/g,'').replace(/,/g,'');
+  var neg=false;if(/^\(.*\)$/.test(c)){c=c.slice(1,-1);neg=true}if(/^-/.test(c)){c=c.slice(1);neg=true}
+  var v=parseFloat(c);return isNaN(v)?null:(neg?-v:v);
+}
+function parseDate(str){
+  if(!str)return null;str=str.trim();
+  var m=str.match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
+  if(m){var d=+m[1],mo=+m[2],y=+m[3];if(y<100)y+=2000;return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+  var m2=str.match(/(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(\d{2,4})/i);
+  if(m2){var mos={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};var mo2=mos[m2[2].substring(0,3).toLowerCase()];var y2=+m2[3];if(y2<100)y2+=2000;return y2+'-'+String(mo2).padStart(2,'0')+'-'+String(+m2[1]).padStart(2,'0')}
+  return null;
+}
+function detectStudentLoan(text){
+  var p=[];if(/plan\s*1/i.test(text))p.push('plan1');if(/plan\s*2/i.test(text))p.push('plan2');
+  if(/plan\s*4/i.test(text))p.push('plan4');if(/plan\s*5/i.test(text))p.push('plan5');
+  if(/postgrad/i.test(text)||/pg\s*loan/i.test(text))p.push('postgrad');return p;
+}
+function fmt(v){if(v===null||v===undefined)return'\u2014';if(typeof v==='string')return v;return P+v.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function confIcon(c){
+  if(c==='verified')return'<span class="f-conf f-conf-hi" style="background:rgba(34,197,94,.25)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z" stroke-width="1.5"/></svg></span>';
+  if(c==='high')return'<span class="f-conf f-conf-hi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"/></svg></span>';
+  if(c==='medium')return'<span class="f-conf f-conf-med"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>';
+  return'<span class="f-conf f-conf-lo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span>';
+}
+
+// ═══ CORE PARSER (6-LAYER) ═══
+function parsePayslipText(rawText,prediction){
+  var result={raw:rawText,fields:{},payments:[],deductions:[],pretax:[],info:{},warnings:[],unmatched:[],matchLog:[]};
+  var text=rawText.replace(/\r\n/g,'\n').replace(/\r/g,'\n').replace(/\t/g,'  ').replace(/\u00A0/g,' ');
+  var lines=text.split('\n').map(function(l){return l.trim()}).filter(function(l){return l.length>0});
+
+  // Pass 1: Tax code + NI category from full text
+  var tcM=text.match(/(?:tax\s*code|code)\s*[:=]?\s*(S?C?K?\d+[LMNTY](?:\s*W1|\s*M1|\s*X)?|BR|D[01]|NT|0T)/i);
+  if(!tcM)tcM=text.match(/\b(1\d{3}[LMNTY])\b/);
+  if(tcM){var tc=tcM[1].replace(/\s+/g,'');result.fields.taxCode={value:tc,rawLabel:'Tax Code',rawValue:tcM[0],confidence:'high',matchType:'regex'};result.info.taxCode=tc}
+  var niM=text.match(/(?:ni\s*(?:cat(?:egory)?|letter|code))\s*[:=]?\s*([A-Z])\b/i);
+  if(niM){result.fields.niCategory={value:niM[1].toUpperCase(),rawLabel:'NI Category',rawValue:niM[0],confidence:'high',matchType:'regex'};result.info.niCategory=niM[1].toUpperCase()}
+  var slP=detectStudentLoan(text);if(slP.length)result.info.studentLoanPlans=slP;
+
+  // Section context tracker
+  var currentSection='unknown';
+
+  // Pass 2: Line matching — regex > keywords > rate detection
+  lines.forEach(function(line){
+    if(/^(?:PAYMENTS?|EARNINGS?|PAY\s*COMPONENTS?|ADDITIONS?)\s*$/i.test(line)){currentSection='payment';return}
+    if(/^(?:DEDUCTIONS?|LESS\s*DEDUCTIONS?)\s*$/i.test(line)){currentSection='deduction';return}
+    if(/^(?:TOTALS?|SUMMARY|NET)\s*$/i.test(line)){currentSection='total';return}
+
+    var lvm=line.match(/^([A-Za-z][A-Za-z0-9\s\/\-\&\(\)\.%@'+]+?)\s{2,}([\d\u00a3,\.\-\(\)]+(?:\s+[\d\u00a3,\.\-\(\)@hrs ]+)*)\s*$/);
+    if(!lvm)lvm=line.match(/^([A-Za-z][A-Za-z0-9\s\/\-\&\(\)\.%@'+]+?)[:=]\s*([\d\u00a3,\.\-\(\)]+.*)/);
+    if(!lvm)return;
+    var rawLabel=lvm[1].trim(),rawVal=lvm[2].trim();
+    var nums=(rawVal.match(/[\d,]+\.?\d*/g)||[]),amounts=nums.map(parseCurrency).filter(function(v){return v!==null});
+    var hM=rawVal.match(/([\d\.]+)\s*(?:hrs?|hours?)/i),rM=rawVal.match(/(?:@|at)\s*\u00a3?([\d\.]+)/i);
+    var fieldVal=amounts.length?amounts[amounts.length-1]:0;
+
+    // LAYER 1: Exact regex
+    var matched=false,matchDef=null,matchConf='high',matchType='regex';
+    for(var i=0;i<LABELS.length&&!matched;i++){
+      var def=LABELS[i];
+      for(var j=0;j<def.patterns.length;j++){
+        if(def.patterns[j].test(rawLabel)){matched=true;matchDef=def;break}
+      }
+    }
+    // LAYER 2: Rate detection FIRST (OT tiers by multiplier — strongest signal)
+    var rateR=rateDetect(rawLabel,rawVal);
+    if(!matched&&rateR){matched=true;matchDef=rateR.def;matchConf='high';matchType='rate'}
+    // LAYER 3: Keywords (only if no regex or rate match)
+    if(!matched){var kwR=keywordMatch(rawLabel);if(kwR){matched=true;matchDef=kwR.def;matchConf=kwR.confidence;matchType='keyword('+Math.round(kwR.score)+')'}}
+    // If keywords matched but rate also detected, rate wins (e.g. "Weekend Enhancement @ 1.5" — keyword says shiftAllow, rate says ot150 — rate is right)
+    if(rateR&&matchDef&&rateR.def.field!==matchDef.field&&matchType.indexOf('keyword')>=0){matchDef=rateR.def;matchConf='high';matchType='rate>keyword'}
+
+    // Special case: bare "Total" — use section context to determine if it's gross pay or total deductions
+    if(!matched&&/^total$/i.test(rawLabel)&&amounts.length){
+      if(currentSection==='payment'){matchDef=LABELS.find(function(l){return l.field==='grossPay'});matched=true;matchConf='high';matchType='context(payments total)'}
+      else if(currentSection==='deduction'){matchDef=LABELS.find(function(l){return l.field==='totalDed'});matched=true;matchConf='high';matchType='context(deductions total)'}
+    }
+
+    if(matched&&matchDef){
+      if(matchDef.section==='info'){if(matchDef.field==='payDate')fieldVal=parseDate(rawVal)||rawVal;else if(!amounts.length)fieldVal=rawVal}
+      var conf=amounts.length===0&&matchDef.section!=='info'?'low':matchConf;
+      if(!result.fields[matchDef.field]){
+        result.fields[matchDef.field]={value:fieldVal,rawLabel:rawLabel,rawValue:rawVal,confidence:conf,matchType:matchType,hours:hM?parseFloat(hM[1]):null,rate:rM?parseFloat(rM[1]):null,parts:1};
+      } else if(matchDef.section==='payment'||matchDef.section==='deduction'){
+        // Same field matched again — accumulate (e.g. two shift allowance lines)
+        var existing=result.fields[matchDef.field];
+        if(typeof existing.value==='number'&&typeof fieldVal==='number'){
+          existing.value=Math.round((existing.value+fieldVal)*100)/100;
+          existing.rawLabel+=', '+rawLabel;
+          existing.parts=(existing.parts||1)+1;
+          existing.matchType='accumulated';
+          if(existing.hours&&hM)existing.hours+=parseFloat(hM[1]);
+        }
+      } else if(matchDef.section==='total'){
+        // Totals: never overwrite — first match wins (header gross > bare "Total" line)
+      } else if(conf==='high'){
+        result.fields[matchDef.field]={value:fieldVal,rawLabel:rawLabel,rawValue:rawVal,confidence:conf,matchType:matchType,hours:hM?parseFloat(hM[1]):null,rate:rM?parseFloat(rM[1]):null,parts:1};
+      }
+      // For deduction/pretax fields appearing as negative payments (e.g. "Zurich SS -870.54" in payments section)
+      var storeVal=fieldVal;
+      if((matchDef.section==='deduction'||matchDef.section==='pretax')&&fieldVal<0)storeVal=Math.abs(fieldVal);
+      if(matchDef.section==='payment'&&fieldVal>0)result.payments.push({field:matchDef.field,label:rawLabel,amount:fieldVal});
+      else if(matchDef.section==='deduction'&&storeVal>0)result.deductions.push({field:matchDef.field,label:rawLabel,amount:storeVal});
+      else if(matchDef.section==='pretax')result.pretax.push({field:matchDef.field,label:rawLabel,amount:Math.abs(storeVal)});
+      // Store absolute value for deductions/pretax found as negative payments
+      if((matchDef.section==='deduction'||matchDef.section==='pretax')&&result.fields[matchDef.field])result.fields[matchDef.field].value=Math.abs(storeVal);
+      result.matchLog.push({label:rawLabel,field:matchDef.field,type:matchType,conf:conf});
+    } else if(amounts.length&&fieldVal!==0){
+      result.unmatched.push({label:rawLabel,value:rawVal,amounts:amounts,amount:fieldVal,section:currentSection});
+    }
+
+    var pdI=line.match(/(?:paid?\s*(?:on|date)?|payment\s*date)\s*[:=]?\s*(\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4})/i);
+    if(pdI&&!result.fields.payDate)result.fields.payDate={value:parseDate(pdI[1]),rawLabel:'Pay Date',rawValue:pdI[1],confidence:'high',matchType:'inline'};
+    var ppI=line.match(/(?:tax\s*)?(?:month|period|week)\s*[:=]?\s*(\d{1,2})/i);
+    if(ppI&&!result.fields.payPeriod)result.fields.payPeriod={value:parseInt(ppI[1]),rawLabel:'Pay Period',rawValue:ppI[0],confidence:'medium',matchType:'inline'};
+    // Inline gross/net from summary headers: "Gross Pay: £5,131.44" or "Gross Pay  £5,131.44"
+    var gpI=line.match(/gross\s*pay\s*[:=]?\s*\u00a3?([\d,]+\.?\d*)/i);
+    if(gpI&&!result.fields.grossPay){var gv=parseCurrency(gpI[1]);if(gv)result.fields.grossPay={value:gv,rawLabel:'Gross Pay',rawValue:gpI[0],confidence:'high',matchType:'inline'}}
+    var npI=line.match(/net\s*pay\s*[:=]?\s*\u00a3?([\d,]+\.?\d*)/i);
+    if(npI&&!result.fields.netPay){var nv=parseCurrency(npI[1]);if(nv)result.fields.netPay={value:nv,rawLabel:'Net Pay',rawValue:npI[0],confidence:'high',matchType:'inline'}}
+    // Inline YTD from summary: "YTD £50,616.99"
+    var gtI=line.match(/gross.*ytd\s*\u00a3?([\d,]+\.?\d*)/i);
+    if(!gtI)gtI=line.match(/ytd\s*\u00a3?([\d,]+\.?\d*).*gross/i);
+    // Tax/NI YTD from combined header lines
+    var txI=line.match(/(?:paye\s*)?tax\s*[:=]?\s*\u00a3?([\d,]+\.?\d*)/i);
+    if(txI&&!result.fields.tax){var tv=parseCurrency(txI[1]);if(tv)result.fields.tax={value:tv,rawLabel:'Tax',rawValue:txI[0],confidence:'medium',matchType:'inline'}}
+    var niI=line.match(/\bni(?:c)?\s*[:=]?\s*\u00a3?([\d,]+\.?\d*)/i);
+    if(niI&&!result.fields.ni){var niv=parseCurrency(niI[1]);if(niv)result.fields.ni={value:niv,rawLabel:'NI',rawValue:niI[0],confidence:'medium',matchType:'inline'}}
+  });
+
+  // Pass 4: VALUE MATCHING against prediction
+  if(prediction&&result.unmatched.length){
+    var remaining=[];
+    result.unmatched.forEach(function(um){
+      var bestMatch=null,bestDiff=Infinity;
+      Object.keys(prediction).forEach(function(pk){
+        if(result.fields[pk])return;
+        var pv=prediction[pk];if(typeof pv!=='number'||pv===0)return;
+        var diff=Math.abs(um.amount-pv);
+        if(diff<bestDiff){bestDiff=diff;bestMatch={field:pk,predVal:pv,diff:diff}}
+      });
+      if(bestMatch&&bestDiff<1.00){
+        var def2=LABELS.find(function(l){return l.field===bestMatch.field});
+        var conf2=bestDiff<0.01?'verified':'high';
+        var mType2='value-match(\u00a3'+bestDiff.toFixed(2)+')';
+        result.fields[bestMatch.field]={value:um.amount,rawLabel:um.label,rawValue:um.value,confidence:conf2,matchType:mType2,hours:null,rate:null,valueMatched:true};
+        if(def2&&def2.section==='payment')result.payments.push({field:bestMatch.field,label:um.label,amount:um.amount});
+        else if(def2&&def2.section==='deduction')result.deductions.push({field:bestMatch.field,label:um.label,amount:um.amount});
+        result.matchLog.push({label:um.label,field:bestMatch.field,type:mType2,conf:conf2});
+      } else { remaining.push(um) }
+    });
+    result.unmatched=remaining;
+  }
+
+  // Pass 5: CONFIDENCE BOOST — label matched AND value matches prediction = verified
+  if(prediction){
+    Object.keys(result.fields).forEach(function(k){
+      var fld=result.fields[k];
+      if(typeof fld.value!=='number'||!prediction[k])return;
+      var diff=Math.abs(fld.value-prediction[k]);
+      if(diff<0.01){fld.confidence='verified';fld.predictionMatch=true}
+      else if(diff<1.00&&fld.confidence!=='verified'){fld.predictionClose=true;fld.predictionDiff=diff}
+    });
+  }
+
+  // Pass 6: Derived
+  var f=result.fields;
+  if(f.pension&&f.basicPay&&f.basicPay.value>0)result.info.pensionPct=Math.round(f.pension.value/f.basicPay.value*1000)/10;
+  if(f.basicPay&&!f.annualSalary)result.info.inferredAnnualSalary=Math.round(f.basicPay.value*12);
+  if(f.basicPay&&f.basicPay.rate)result.info.hourlyRate=f.basicPay.rate;
+  else if(f.hourlyRate)result.info.hourlyRate=f.hourlyRate.value;
+  if(f.grossPay&&f.netPay&&f.totalDed){
+    // Account for salary sacrifice (pre-tax) when validating gross-deductions=net
+    var preTaxTotal=0;if(f.salSacrifice)preTaxTotal+=f.salSacrifice.value;
+    var cn=f.grossPay.value-preTaxTotal-f.totalDed.value;
+    var df=Math.abs(cn-f.netPay.value);
+    if(df>1)result.warnings.push('Gross'+( preTaxTotal>0?' \u2212 Sacrifice ('+fmt(preTaxTotal)+')':'')+' \u2212 Deductions = '+fmt(cn)+' but Net = '+fmt(f.netPay.value)+' (diff: '+fmt(df)+')')
+  }
+  if(f.tax&&f.ni&&f.grossPay)result.info.effectiveTaxRate=Math.round((f.tax.value+f.ni.value)/f.grossPay.value*1000)/10;
+  result.info.hasShiftAllow=!!f.shiftAllow;
+  result.info.hasOT=!!(f.overtime||f.ot133||f.ot150||f.ot200||f.ot300);
+  result.info.hasBankHolPay=!!f.bankHolPay;
+  result.info.hasHolPrem=!!f.holPrem;
+  result.info.hasOnCall=!!f.onCall;
+  result.info.hasRCDays=!!f.rcDays;
+  result.info.hasSalaryAdj=!!f.salaryAdj;
+  result.info.hasSalSacrifice=!!f.salSacrifice;
+  // Detect if pension is salary sacrifice (appears as negative payment or label mentions sacrifice)
+  if(f.pension&&f.pension.rawLabel&&/sacrifice/i.test(f.pension.rawLabel))result.info.pensionIsSalSac=true;
+  if(f.pension&&f.pension.value<0){result.info.pensionIsSalSac=true;f.pension.value=Math.abs(f.pension.value)}
+  return result;
+}
+// ═══ FILE HANDLING ═══
+function extractTextFromPDF(file){
+  return new Promise(function(resolve,reject){
+    var reader=new FileReader();
+    reader.onload=function(e){
+      var data=new Uint8Array(e.target.result);
+      if(typeof pdfjsLib==='undefined'){
+        var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        s.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';doExtract(data,resolve,reject)};
+        s.onerror=function(){reject(new Error('Failed to load PDF.js'))};document.head.appendChild(s);
+      }else doExtract(data,resolve,reject);
+    };reader.onerror=function(){reject(new Error('Read failed'))};reader.readAsArrayBuffer(file);
+  });
+}
+function doExtract(data,resolve,reject){
+  pdfjsLib.getDocument({data:data}).promise.then(function(pdf){
+    var pages=[],total=pdf.numPages;
+    function proc(n){if(n>total){resolve(pages.join('\n\n'));return}
+      pdf.getPage(n).then(function(page){page.getTextContent().then(function(content){
+        var lines={};content.items.forEach(function(item){var y=Math.round(item.transform[5]);if(!lines[y])lines[y]=[];lines[y].push({x:item.transform[4],text:item.str})});
+        pages.push(Object.keys(lines).sort(function(a,b){return+b-+a}).map(function(y){return lines[y].sort(function(a,b){return a.x-b.x}).map(function(i){return i.text}).join('  ')}).join('\n'));
+        proc(n+1)})})};proc(1)}).catch(reject);
+}
+function extractTextFromImage(file){
+  return new Promise(function(resolve,reject){
+    showProc('Loading OCR engine...',10);
+    if(typeof Tesseract==='undefined'){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js';
+      s.onload=function(){doOCR(file,resolve,reject)};s.onerror=function(){reject(new Error('Failed to load OCR'))};document.head.appendChild(s)}
+    else doOCR(file,resolve,reject);
+  });
+}
+function doOCR(file,resolve,reject){
+  showProc('Running OCR (10-30s)...',30);
+  Tesseract.recognize(file,'eng',{logger:function(m){if(m.status==='recognizing text')showProc('Recognising... '+Math.round((m.progress||0)*100)+'%',30+(m.progress||0)*60)}})
+  .then(function(r){showProc('Done!',95);resolve(r.data.text)}).catch(reject);
+}
+function handleFile(file){
+  if(!file)return;var ext=file.name.split('.').pop().toLowerCase();
+  document.getElementById('mainArea').innerHTML='';
+  document.getElementById('processingCard').style.display='block';
+  var p;
+  if(ext==='pdf'){showProc('Extracting text from PDF...',15);p=extractTextFromPDF(file)}
+  else if(['jpg','jpeg','png','webp'].indexOf(ext)>=0){showProc('Preparing image...',5);p=extractTextFromImage(file)}
+  else{alert('Use PDF, JPG, or PNG');renderMode();return}
+  p.then(function(text){
+    showProc('Parsing...',90);
+    setTimeout(function(){
+      parsed=parsePayslipText(text);parsed.fileName=file.name;
+      showProc('Done!',100);
+      setTimeout(function(){document.getElementById('processingCard').style.display='none';renderMode()},300);
+    },150);
+  }).catch(function(err){alert('Error: '+err.message);document.getElementById('processingCard').style.display='none';renderMode()});
+}
+function showProc(msg,pct){document.getElementById('procMsg').textContent=msg;document.getElementById('procBar').style.width=pct+'%'}
+
+// ═══ DEMOS ═══
+var DEMOS={
+  1:'PAYSLIP                                        NHS Foundation Trust\nEmployee: Jane Smith                           Payroll No: 12345678\nNI Number: AB123456C                           Tax Code: 1257L\nNI Category: A                                 Pay Date: 28/02/2025\nTax Period: 11                                 Pay Method: BACS\n\nPAYMENTS                                       AMOUNT\nBasic Pay              151.67 hrs @ \u00a317.30     2,623.89\nAfC Banding Supplement                           437.31\nNight Duty Premium                               218.66\nAdditional Hours 1.5x    12.00 hrs @ \u00a325.95      311.40\nPublic Holiday Working    8.50 hrs @ \u00a334.60      294.10\n\nDEDUCTIONS                                     AMOUNT\nPAYE Tax                                         498.72\nNational Insurance                               321.16\nNHS Pension (7.1%)                               186.30\nStudent Loan Plan 2                              128.45\nUnison Subscription                               15.20\n\nGross Pay                                      3,885.36\nTotal Deductions                               1,149.83\nNet Pay                                        2,735.53\n\nTax to Date: \u00a35,483.92    NI to Date: \u00a33,521.76   Gross to Date: \u00a342,738.96',
+  2:'PAY ADVICE                             ABC Technologies Ltd\nName: M Thompson                       Employee No: EMP-0542\nTax Code: 1257L                        NI Letter: A\nPayment Date: 25/01/2025               Period: Month 10\n\nDescription                            Payment    Deduction\nBasic Salary                           3,333.33\nCar Allowance                            450.00\nBonus                                  1,200.00\n\nPAYE Tax                                            789.67\nEmployees NI                                        389.52\nPension Salary Sacrifice (5%)                       166.67\n\nTotal Payments                         4,983.33\nTotal Deductions                       1,345.86\nNet Pay                                3,637.47\n\nAnnual Salary: \u00a340,000.00    Hourly Rate: \u00a320.51\nTax to Date: \u00a36,847.03    Gross to Date: \u00a339,833.33',
+  3:'PAYSLIP                          Acme Manufacturing Ltd\nEmployee: D Williams              Staff No: SW-1892\nNI No: CD987654E                  Tax Code: 1257L W1\nNI Cat: A                         Paid: 15/01/2025\nPeriod End: 31/12/2024            Tax Month: 9\n\nEARNINGS\nContracted Pay         169.00 hrs @ \u00a314.50     2,450.50\nShift Premium (33.33%)                           816.80\nEnhanced Rate @ 1.33     10.50 hrs @ \u00a319.31       202.76\nWeekend Enhancement @ 1.5  4.00 hrs @ \u00a321.75        87.00\nSunday Double Rate        8.00 hrs @ \u00a329.00       232.00\nCancelled Rest Day        8.00 hrs @ \u00a314.50       116.00\n\nDEDUCTIONS\nIncome Tax                                       546.89\nNational Insurance                               350.24\nPension (6%)                                     147.03\nStudent Loan Plan 1                               96.78\nCycle to Work                                     42.50\n\nGross Pay                                      3,905.06\nTotal Deductions                               1,183.44\nNet Pay                                        2,721.62\n\nGross YTD: \u00a334,245.54   Tax YTD: \u00a34,872.01   NI YTD: \u00a33,102.16',
+  4:'PAYSLIP                          Industrial Corp\nEmployee: M Davies                Staff No: IC-4821\nNI No: EF456789G                  Tax Code: 1257L\nNI Cat: A                         Paid: 28/01/2025\nTax Period: 10\n\nGross Pay: \u00a35,131.44    PAYE Tax: \u00a31,002.06    NIC: \u00a3270.13    Net Pay: \u00a33,859.25\nYTD \u00a350,616.99          YTD \u00a39,743.46         YTD \u00a32,678.61   YTD \u00a338,194.92\n\nPAYMENTS                                       AMOUNT\nSalary                    -         -          3,945.33\nSh @ 200%                22.25    46.6903      1,038.86\nSh @ 33.33%             101.00     7.7809        785.91\nOSP @ 100% *              -         -            262.63\nHol Prem                  3.85    23.3452         89.88\nOT @ 1.3333               2.50    31.1261         77.80\nOT @ 3.00                 0.75    70.0355         52.53\nSalary Adj                0.50    23.3452         11.67\nOSP Contra Payment        -         -           -262.63\nZurich SS                 -         -           -870.54\n\nTotal                                          4,868.81\n\nDEDUCTIONS                                     AMOUNT\nTax                                            1,002.06\nNI                                               270.13\n\nTotal                                          1,272.19\n\nNet Pay                                        3,859.25'
+};
+function loadDemo(num){
+  var text=DEMOS[num];if(!text)return;
+  if(mode==='check')checkPrediction=demoPredictions[num];
+  parsed=parsePayslipText(text,mode==='check'?demoPredictions[num]:null);
+  parsed.fileName=['','NHS Band 5','Office Salaried','Shift Worker','Shift + OT Mix'][num];
+  qaStep=0;qaData={};renderMode();
+}
+
+// ═══ MODE SWITCHING ═══
+function setMode(m){
+  mode=m;parsed=null;qaStep=0;qaData={};checkPrediction=null;calendarData=null;calendarTexts=[];calStep='input';calRawLines=[];calAllRows=null;calFilesDone=0;calErrors=[];
+  document.querySelectorAll('.mode-tab').forEach(function(el,i){el.classList.toggle('active',i===(m==='setup'?0:m==='check'?1:2))});
+  renderMode();
+}
+function renderMode(){
+  document.getElementById('processingCard').style.display='none';
+  if(mode==='setup')renderSetup();else if(mode==='check')renderCheck();else renderCalendar();
+}
+
+// ═══ SETUP MODE ═══
+function renderSetup(){
+  var h='';
+  if(!parsed){
+    // Upload prompt
+    h+='<div class="cd fade-up" style="border-left:3px solid var(--bl)">';
+    h+='<h3><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--bl2)" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Step 1: Upload a Payslip</h3>';
+    h+='<div class="ib ib-bl">The parser will extract your salary, tax code, pension, student loans, and NI category automatically. It will also detect what <em>types</em> of variable pay you receive (shift allowance, overtime tiers, bank holiday pay) so it knows what questions to ask next.</div>';
+    h+=uploadZoneHTML('handleFile');
+    h+='</div>';
+  } else {
+    // Parsed results + Q&A
+    h+=renderParsedSummary();
+    h+=renderSetupQA();
+  }
+  document.getElementById('mainArea').innerHTML=h;
+  setupDragDrop();
+}
+
+function uploadZoneHTML(handler){
+  return '<div class="upload-zone" id="dropZone"><div class="uz-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>'
+    +'<h4>Drop payslip here or tap to browse</h4><p>PDF, JPG, or PNG \u2014 processed locally in your browser</p>'
+    +'<input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png,.webp" onchange="'+handler+'(this.files[0])"></div>';
+}
+
+function renderParsedSummary(){
+  var f=parsed.fields,h='',fCount=Object.keys(f).length,hiC=0,verC=0;
+  Object.keys(f).forEach(function(k){var c=f[k].confidence;if(c==='high'||c==='verified')hiC++;if(c==='verified')verC++});
+
+  // Stats row
+  h+='<div class="sg fade-up">';
+  if(f.grossPay)h+='<div class="st" style="border-left:3px solid var(--gn)"><div class="st-l">Gross</div><div class="st-v" style="color:var(--gn2)">'+fmt(f.grossPay.value)+'</div></div>';
+  if(f.netPay)h+='<div class="st" style="border-left:3px solid var(--bl)"><div class="st-l">Net</div><div class="st-v" style="color:var(--bl2)">'+fmt(f.netPay.value)+'</div></div>';
+  if(f.tax)h+='<div class="st" style="border-left:3px solid var(--rd)"><div class="st-l">Tax</div><div class="st-v" style="color:var(--rd2)">'+fmt(f.tax.value)+'</div></div>';
+  if(f.ni)h+='<div class="st" style="border-left:3px solid var(--rd)"><div class="st-l">NI</div><div class="st-v" style="color:var(--rd2)">'+fmt(f.ni.value)+'</div></div>';
+  h+='</div>';
+
+  // Extracted config card
+  h+='<div class="cd fade-up" style="border-left:3px solid var(--gn)">';
+  h+='<h3><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gn2)" stroke-width="1.8"><polyline points="20 6 9 17 4 12"/></svg> Auto-Extracted Settings <span class="badge badge-gn" style="margin-left:auto">'+hiC+'/'+fCount+' high confidence</span></h3>';
+  h+='<div class="ib ib-gn" style="margin-bottom:12px">These fields were extracted directly and can be applied to your app automatically.</div>';
+
+  // Static config fields
+  var staticFields=[
+    {key:'taxCode',label:'Tax Code'},
+    {key:'niCategory',label:'NI Category'},
+    {key:'annualSalary',label:'Annual Salary',derived:true,val:parsed.info.inferredAnnualSalary?fmt(parsed.info.inferredAnnualSalary)+' (inferred from '+fmt(parsed.fields.basicPay?parsed.fields.basicPay.value:0)+'/mo)':null},
+    {key:'hourlyRate',label:'Hourly Rate',derived:true,val:parsed.info.hourlyRate?fmt(parsed.info.hourlyRate)+'/hr':null},
+    {key:'basicPay',label:'Monthly Basic',show:true}
+  ];
+  staticFields.forEach(function(sf){
+    var fld=f[sf.key];
+    if(sf.derived&&sf.val){h+='<div class="field-row">'+confIcon('medium')+'<span class="f-label">'+sf.label+'</span><span class="f-value">'+sf.val+'</span><span class="f-source">Calculated</span></div>';return}
+    if(!fld)return;
+    var mtB=fld.matchType&&fld.matchType!=='regex'?' <span class="badge badge-'+(fld.matchType.indexOf('value')>=0?'pu':(fld.matchType.indexOf('rate')>=0?'bl':'or'))+'" style="margin-left:4px">'+escHtml(fld.matchType)+'</span>':'';
+    h+='<div class="field-row">'+confIcon(fld.confidence)+'<span class="f-label">'+sf.label+'</span><span class="f-value">'+fld.value+'</span><span class="f-source">'+escHtml(fld.rawLabel)+mtB+'</span></div>';
+  });
+
+  // Pension
+  if(f.pension){
+    var penStr=fmt(f.pension.value);if(parsed.info.pensionPct)penStr+=' ('+parsed.info.pensionPct+'%)';
+    if(parsed.info.pensionIsSalSac)penStr+=' <span class="badge badge-pu">salary sacrifice</span>';
+    h+='<div class="field-row">'+confIcon(f.pension.confidence)+'<span class="f-label">Pension</span><span class="f-value">'+penStr+'</span><span class="f-source">'+escHtml(f.pension.rawLabel)+'</span></div>';
+  }
+  // Student loans
+  if(parsed.info.studentLoanPlans&&parsed.info.studentLoanPlans.length){
+    h+='<div class="field-row">'+confIcon('high')+'<span class="f-label">Student Loans</span><span class="f-value">'+parsed.info.studentLoanPlans.join(', ')+'</span><span class="f-source">Detected</span></div>';
+  }
+  // Pay date / period
+  if(f.payDate)h+='<div class="field-row">'+confIcon(f.payDate.confidence)+'<span class="f-label">Pay Date</span><span class="f-value">'+f.payDate.value+'</span><span class="f-source">'+escHtml(f.payDate.rawLabel)+'</span></div>';
+  if(f.payPeriod)h+='<div class="field-row">'+confIcon(f.payPeriod.confidence)+'<span class="f-label">Tax Period</span><span class="f-value">'+f.payPeriod.value+'</span><span class="f-source">'+escHtml(f.payPeriod.rawLabel)+'</span></div>';
+  h+='</div>';
+
+  // Variable components detected
+  var varComps=[];
+  if(parsed.info.hasShiftAllow)varComps.push({icon:'\uD83C\uDF19',label:'Shift Allowance',detail:f.shiftAllow?fmt(f.shiftAllow.value)+' this month':'Detected',raw:f.shiftAllow?f.shiftAllow.rawLabel:null,mt:f.shiftAllow?f.shiftAllow.matchType:null});
+  if(parsed.info.hasOT){var otDetail=[];if(f.ot133)otDetail.push('1.33x');if(f.ot150)otDetail.push('1.5x');if(f.ot200)otDetail.push('2x');if(f.ot300)otDetail.push('3x');if(f.overtime)otDetail.push('general');
+    var otRaw=f.ot133?f.ot133.rawLabel:(f.ot150?f.ot150.rawLabel:(f.ot200?f.ot200.rawLabel:(f.ot300?f.ot300.rawLabel:null)));
+    var otMt=f.ot133?f.ot133.matchType:(f.ot150?f.ot150.matchType:(f.ot200?f.ot200.matchType:(f.ot300?f.ot300.matchType:null)));
+    varComps.push({icon:'\u23F1',label:'Overtime',detail:otDetail.length?otDetail.join(', ')+' tiers':'Detected',raw:otRaw,mt:otMt})}
+  if(parsed.info.hasBankHolPay)varComps.push({icon:'\uD83C\uDFE0',label:'Bank Holiday Pay',detail:f.bankHolPay?fmt(f.bankHolPay.value)+' this month':'Detected',raw:f.bankHolPay?f.bankHolPay.rawLabel:null,mt:f.bankHolPay?f.bankHolPay.matchType:null});
+  if(parsed.info.hasOnCall)varComps.push({icon:'\uD83D\uDCDE',label:'On-Call',detail:f.onCall?fmt(f.onCall.value):'Detected',raw:f.onCall?f.onCall.rawLabel:null,mt:f.onCall?f.onCall.matchType:null});
+  if(parsed.info.hasRCDays)varComps.push({icon:'\uD83D\uDD04',label:'Rest Day Working',detail:f.rcDays?fmt(f.rcDays.value):'Detected',raw:f.rcDays?f.rcDays.rawLabel:null,mt:f.rcDays?f.rcDays.matchType:null});
+  if(f.bonus)varComps.push({icon:'\uD83C\uDFC6',label:'Bonus',detail:fmt(f.bonus.value)+' (one-off)'});
+  if(parsed.info.hasHolPrem)varComps.push({icon:'\uD83C\uDF34',label:'Holiday Premium',detail:f.holPrem?fmt(f.holPrem.value)+' this month':'Detected',raw:f.holPrem?f.holPrem.rawLabel:null,mt:f.holPrem?f.holPrem.matchType:null});
+  if(parsed.info.hasSalaryAdj)varComps.push({icon:'\u2195',label:'Salary Adjustment',detail:f.salaryAdj?fmt(f.salaryAdj.value):'Detected',raw:f.salaryAdj?f.salaryAdj.rawLabel:null,mt:f.salaryAdj?f.salaryAdj.matchType:null});
+  if(parsed.info.hasSalSacrifice)varComps.push({icon:'\uD83D\uDCB0',label:'Salary Sacrifice (Pre-Tax)',detail:f.salSacrifice?fmt(f.salSacrifice.value)+'/mo \u2014 deducted before tax & NI':'Detected',raw:f.salSacrifice?f.salSacrifice.rawLabel:null,mt:f.salSacrifice?f.salSacrifice.matchType:null});
+
+  if(varComps.length){
+    h+='<div class="cd fade-up" style="border-left:3px solid var(--or)">';
+    h+='<h3><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--or2)" stroke-width="1.8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Variable Components Detected</h3>';
+    h+='<div class="ib ib-or">These change month to month based on your shift pattern and hours worked. The app can\'t extract these from a payslip alone \u2014 it needs your shift pattern and OT rules to <em>predict</em> them. The questions below will help configure that.</div>';
+    varComps.forEach(function(vc){
+      var mtB=vc.mt&&vc.mt!=='regex'?' <span class="badge badge-'+(vc.mt.indexOf('value')>=0?'pu':(vc.mt.indexOf('rate')>=0?'bl':'or'))+'">'+vc.mt+'</span>':'';
+      h+='<div class="field-row"><span style="font-size:16px;width:20px;text-align:center;flex-shrink:0">'+vc.icon+'</span><span class="f-label">'+vc.label+'</span><span class="f-value" style="color:var(--or2)">'+vc.detail+'</span>'+(vc.raw?'<span class="f-source">'+escHtml(vc.raw)+mtB+'</span>':'')+'</div>';
+    });
+    h+='</div>';
+  }
+
+  // Warnings
+  if(parsed.warnings.length){parsed.warnings.forEach(function(w){h+='<div class="ib ib-or">\u26A0 '+w+'</div>'})}
+
+  return h;
+}
+// ═══ SETUP Q&A ═══
+// Guided questions based on what the parser detected
+function renderSetupQA(){
+  if(!parsed)return'';
+  var h='<div class="cd fade-up" style="border-left:3px solid var(--pu)">';
+  h+='<h3><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--pu2)" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> A Few Questions</h3>';
+  h+='<div class="ib ib-bl">The parser got the fixed settings. These questions cover things that vary month to month and can\'t be read from a single payslip.</div>';
+
+  // Q1: Pay mode
+  h+='<div class="qa-step"><div class="qa-q">\u2460 How does your employer process pay?</div>';
+  h+='<div class="qa-hint">Arrears = you get paid for a specific period (e.g. shifts worked 1st\u201328th, paid on 15th next month). Current = pay is for the calendar month you\'re in.</div>';
+  h+='<div class="qa-opts">';
+  h+=qaOpt('payMode','arrears','Arrears (period-based)');
+  h+=qaOpt('payMode','current','Current month');
+  h+=qaOpt('payMode','unsure','Not sure');
+  h+='</div></div>';
+
+  // Q2: Period dates
+  h+='<div class="qa-step"><div class="qa-q">\u2461 When do your pay periods start and end?</div>';
+  h+='<div class="qa-hint">Every employer defines these differently \u2014 there\'s no universal pattern. You\'ll usually find this on your payslip, or HR can provide a payroll calendar. You can enter them manually in Settings \u2192 Periods after setup.</div>';
+  h+='<div class="qa-opts">';
+  h+=qaOpt('periodKnow','calendar','I have my payroll calendar');
+  h+=qaOpt('periodKnow','payslip','I can see dates on my payslip');
+  h+=qaOpt('periodKnow','later','I\'ll set these up later');
+  h+='</div>';
+  if(qaData.periodKnow==='payslip'&&parsed.fields.payDate){
+    h+='<div class="ib ib-gn" style="margin-top:8px">Your payslip shows pay date <strong>'+parsed.fields.payDate.value+'</strong>'+(parsed.fields.payPeriod?' and tax period <strong>'+parsed.fields.payPeriod.value+'</strong>':'')+'. Enter your period start/end dates in Settings and the app will calculate everything from there.</div>';
+  }
+  h+='</div>';
+
+  // Q3: Shift pattern (only if shift components detected)
+  if(parsed.info.hasShiftAllow||parsed.info.hasOT||parsed.info.hasBankHolPay||parsed.info.hasRCDays){
+    h+='<div class="qa-step"><div class="qa-q">\u2462 What\'s your shift pattern?</div>';
+    h+='<div class="qa-hint">Your payslip shows you receive shift-related pay. The app needs your shift cycle to predict it each month. Compulsory overtime hours and shift allowance percentages vary by day \u2014 you\'ll configure those in the shift pattern editor.</div>';
+    h+='<div class="qa-opts">';
+    h+=qaOpt('shiftType','4on4off','4-on / 4-off');
+    h+=qaOpt('shiftType','continental','Continental (2-2-3)');
+    h+=qaOpt('shiftType','3shift','3-shift rotation');
+    h+=qaOpt('shiftType','other','Other pattern');
+    h+='</div>';
+
+    // Sub-question: compulsory OT
+    if(parsed.info.hasOT){
+      h+='<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)">';
+      h+='<div class="qa-q" style="font-size:12px">\u2462b Is overtime compulsory (built into every shift)?</div>';
+      h+='<div class="qa-hint">Some employers include mandatory OT in every shift (e.g. 15 min per weekday, 30 min weekends). This is different from voluntary extra shifts.</div>';
+      h+='<div class="qa-opts">';
+      h+=qaOpt('otCompulsory','yes','Yes \u2014 built into shifts');
+      h+=qaOpt('otCompulsory','no','No \u2014 only when I pick up extra');
+      h+=qaOpt('otCompulsory','both','Both \u2014 compulsory + occasional extra');
+      h+='</div></div>';
+    }
+
+    // Sub-question: shift allowance
+    if(parsed.info.hasShiftAllow){
+      h+='<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)">';
+      h+='<div class="qa-q" style="font-size:12px">\u2462c Does your shift allowance percentage vary by shift type?</div>';
+      h+='<div class="qa-hint">Some employers pay different unsocial hours rates for days vs nights vs weekends. Your payslip shows '+fmt(parsed.fields.shiftAllow.value)+' this month.</div>';
+      h+='<div class="qa-opts">';
+      h+=qaOpt('saVaries','same','Same rate all shifts');
+      h+=qaOpt('saVaries','varies','Different by shift type');
+      h+=qaOpt('saVaries','unsure','Not sure');
+      h+='</div></div>';
+    }
+
+    h+='</div>';
+  }
+
+  // Q4: Salary offset
+  h+='<div class="qa-step"><div class="qa-q">'+(parsed.info.hasShiftAllow?'\u2463':'\u2462')+' Does your base salary change when you work more or fewer hours than contracted?</div>';
+  h+='<div class="qa-hint">Some employers adjust your base salary up/down based on actual hours vs contracted (salary offset). Others pay a flat 1/12th of annual salary regardless.</div>';
+  h+='<div class="qa-opts">';
+  h+=qaOpt('salaryOffset','yes','Yes \u2014 adjusted by hours');
+  h+=qaOpt('salaryOffset','no','No \u2014 flat monthly amount');
+  h+=qaOpt('salaryOffset','unsure','Not sure');
+  h+='</div></div>';
+
+  // Generate config
+  h+='<div style="margin-top:14px"><button class="btn bgn" onclick="generateSetupConfig()" style="width:100%;justify-content:center;padding:12px">';
+  h+='<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Generate Config for App</button></div>';
+  h+='<div id="setupConfigOutput" style="margin-top:10px"></div>';
+
+  // Raw text toggle
+  h+='<div style="margin-top:14px"><div style="cursor:pointer;font-size:11px;color:var(--tx3);font-weight:600" onclick="var el=document.getElementById(\'rawSetup\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'">&#9654; Show raw extracted text</div>';
+  h+='<div class="raw-text" id="rawSetup" style="display:none;margin-top:8px">'+escHtml(parsed.raw)+'</div></div>';
+
+  h+='</div>';
+  return h;
+}
+
+function qaOpt(key,val,label){
+  return'<div class="qa-opt'+(qaData[key]===val?' sel':'')+'" onclick="qaData[\''+key+'\']=\''+val+'\';renderMode()">'+label+'</div>';
+}
+
+function generateSetupConfig(){
+  var f=parsed.fields,info=parsed.info,config={};
+  // Static from parser
+  if(info.inferredAnnualSalary)config.sal=info.inferredAnnualSalary;
+  if(f.taxCode)config.taxCode=f.taxCode.value;
+  if(f.niCategory)config.niCat=f.niCategory.value;
+  if(info.pensionPct)config.penPct=info.pensionPct;
+  if(info.studentLoanPlans)config.studentLoans=info.studentLoanPlans;
+  if(info.hourlyRate)config.hourlyRate=info.hourlyRate;
+  config.taxRegion=(f.taxCode&&/^S/.test(f.taxCode.value))?'scotland':'england';
+  // From Q&A
+  if(qaData.payMode&&qaData.payMode!=='unsure')config.payMode=qaData.payMode;
+  if(qaData.salaryOffset==='yes')config.salaryOffset=true;
+  else if(qaData.salaryOffset==='no')config.salaryOffset=false;
+  if(qaData.otCompulsory)config.otCompulsory=qaData.otCompulsory;
+  if(qaData.shiftType)config.shiftPattern=qaData.shiftType;
+  if(qaData.saVaries)config.saVaries=qaData.saVaries==='varies';
+  // What still needs manual config
+  config._needsManualSetup=[];
+  if(!qaData.periodKnow||qaData.periodKnow==='later')config._needsManualSetup.push('Pay period dates');
+  if(parsed.info.hasShiftAllow||parsed.info.hasOT)config._needsManualSetup.push('Shift pattern details & hours');
+  if(parsed.info.hasOT)config._needsManualSetup.push('OT rules (hours per day, rates)');
+  if(parsed.info.hasShiftAllow&&qaData.saVaries==='varies')config._needsManualSetup.push('Shift allowance % per shift type');
+
+  var el=document.getElementById('setupConfigOutput');
+  var h='<div class="ib ib-gn">\u2705 Config generated! Copy the JSON below and import it in Settings \u2192 Import Data.</div>';
+  if(config._needsManualSetup.length){
+    h+='<div class="ib ib-or" style="margin-top:6px"><strong>Still needs manual setup:</strong><br>';
+    config._needsManualSetup.forEach(function(item){h+='\u2022 '+item+'<br>'});
+    h+='These vary by employer and can\'t be extracted from a payslip. Configure them in Settings after import.</div>';
+  }
+  var exportConfig=Object.assign({},config);delete exportConfig._needsManualSetup;
+  h+='<div class="config-block" style="margin-top:8px">'+escHtml(JSON.stringify(exportConfig,null,2))+'</div>';
+  h+='<button class="btn bp" style="margin-top:8px;width:100%;justify-content:center" onclick="navigator.clipboard.writeText(\''+escHtml(JSON.stringify(exportConfig)).replace(/'/g,"\\'")+'\');this.innerHTML=\'\u2713 Copied!\'">Copy JSON</button>';
+  el.innerHTML=h;
+}
+
+// ═══════════════════════════════════════════
+// CHECK MODE — Compare predicted vs actual
+// ═══════════════════════════════════════════
+function renderCheck(){
+  var h='';
+  if(!parsed){
+    h+='<div class="cd fade-up" style="border-left:3px solid var(--bl)">';
+    h+='<h3><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--bl2)" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Upload Your Actual Payslip</h3>';
+    h+='<div class="ib ib-bl">Upload your real payslip and the app will compare every line against what it predicted. Any differences get flagged instantly \u2014 so you can tell at a glance if your employer has paid you correctly.</div>';
+    h+=uploadZoneHTML('handleFile');
+    h+='</div>';
+    h+='<div class="ib ib-or" style="margin-top:8px">\uD83D\uDCA1 <strong>How this works:</strong> Your app calculates what your pay <em>should</em> be based on your shift pattern, tax code, and deductions. This tool reads your actual payslip and shows the difference for every field. Discrepancies might mean a payroll error, a tax code change, or something you haven\'t configured yet.</div>';
+  } else {
+    h+=renderComparison();
+  }
+  document.getElementById('mainArea').innerHTML=h;
+  setupDragDrop();
+}
+
+function renderComparison(){
+  var f=parsed.fields,h='';
+  // If no prediction data, show standalone parse + guidance
+  if(!checkPrediction){
+    h+='<div class="ib ib-or">\u26A0 No prediction data available for comparison. In the real app, this would automatically load the prediction for the matching pay period. Showing parsed results only \u2014 try a demo to see the full comparison.</div>';
+    h+=renderParsedSummary();
+    return h;
+  }
+
+  var pred=checkPrediction;
+
+  // Net pay headline
+  var actualNet=f.netPay?f.netPay.value:null;
+  var predNet=pred.netPay||null;
+  var netDiff=actualNet!==null&&predNet!==null?actualNet-predNet:null;
+  var netOK=netDiff!==null&&Math.abs(netDiff)<1;
+
+  h+='<div class="sg fade-up">';
+  h+='<div class="st" style="border-left:3px solid var(--bl);grid-column:span 2"><div class="st-l">Predicted Net</div><div class="st-v" style="color:var(--bl2)">'+fmt(predNet)+'</div></div>';
+  h+='<div class="st" style="border-left:3px solid '+(netOK?'var(--gn)':'var(--rd)')+';grid-column:span 2"><div class="st-l">Actual Net</div><div class="st-v" style="color:'+(netOK?'var(--gn2)':'var(--rd2)')+'">'+fmt(actualNet)+'</div>';
+  if(netDiff!==null)h+='<div class="st-s" style="color:'+(netOK?'var(--gn2)':netDiff>0?'var(--gn2)':'var(--rd2)')+'">'+(netDiff>=0?'+':'')+netDiff.toFixed(2)+'</div>';
+  h+='</div></div>';
+
+  // Overall verdict
+  if(netOK){h+='<div class="ib ib-gn" style="font-size:13px;font-weight:600">\u2705 Your payslip matches the prediction. Everything looks correct!</div>'}
+  else if(netDiff!==null){
+    var dir=netDiff>0?'more':'less';
+    h+='<div class="ib ib-'+(Math.abs(netDiff)<10?'or':'rd')+'" style="font-size:13px;font-weight:600">\u26A0 You were paid '+fmt(Math.abs(netDiff))+' '+dir+' than predicted. See the breakdown below for which lines differ.</div>';
+  }
+
+  // Line-by-line comparison
+  h+='<div class="cd fade-up" style="border-left:3px solid var(--bl)">';
+  h+='<h3><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--bl2)" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Line-by-Line Comparison</h3>';
+
+  h+='<div style="border:1px solid var(--bd);border-radius:var(--rs);overflow:hidden">';
+  h+='<div class="cmp-row cmp-hdr"><span>Field</span><span style="text-align:right">Predicted</span><span style="text-align:right">Actual</span><span style="text-align:right">Diff</span></div>';
+
+  // Compare fields
+  var cmpFields=[
+    {key:'basicPay',section:'pay'},{key:'shiftAllow',section:'pay'},{key:'overtime',section:'pay'},
+    {key:'ot133',section:'pay'},{key:'ot150',section:'pay'},{key:'ot200',section:'pay'},{key:'ot300',section:'pay'},
+    {key:'bankHolPay',section:'pay'},{key:'holPrem',section:'pay'},{key:'bonus',section:'pay'},
+    {key:'salaryAdj',section:'pay'},{key:'rcDays',section:'pay'},{key:'sickPay',section:'pay'},
+    {key:'holPay',section:'pay'},{key:'mileage',section:'pay'},{key:'onCall',section:'pay'},
+    {key:'grossPay',section:'total'},
+    {key:'salSacrifice',section:'pretax'},{key:'pension',section:'pretax'},
+    {key:'tax',section:'ded'},{key:'ni',section:'ded'},
+    {key:'studentLoan',section:'ded'},{key:'unionSub',section:'ded'},{key:'cycleScheme',section:'ded'},
+    {key:'totalDed',section:'total'},
+    {key:'netPay',section:'total'}
+  ];
+
+  var prevSection='';
+  cmpFields.forEach(function(cf){
+    var predVal=pred[cf.key]||null;
+    var actField=f[cf.key];
+    var actVal=actField?actField.value:null;
+    if(predVal===null&&actVal===null)return; // skip if neither has it
+
+    // Section dividers
+    if(cf.section!==prevSection){
+      var secLabel=cf.section==='pay'?'PAYMENTS':cf.section==='pretax'?'PRE-TAX DEDUCTIONS (SALARY SACRIFICE)':cf.section==='ded'?'DEDUCTIONS':'TOTALS';
+      h+='<div class="cmp-row" style="background:var(--s2);border-bottom:1px solid var(--bd);padding:6px 14px"><span style="font-size:9px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px;grid-column:span 4">'+secLabel+'</span></div>';
+      prevSection=cf.section;
+    }
+
+    var diff=null,diffCls='cmp-ok',diffStr='\u2014';
+    if(predVal!==null&&actVal!==null){
+      diff=actVal-predVal;
+      if(Math.abs(diff)<0.01){diffCls='cmp-ok';diffStr='\u2713 Exact'}
+      else if(Math.abs(diff)<0.5){diffCls='cmp-ok';diffStr='\u2713'}
+      else if(Math.abs(diff)<5){diffCls='cmp-warn';diffStr=(diff>=0?'+':'')+diff.toFixed(2)}
+      else{diffCls='cmp-err';diffStr=(diff>=0?'+':'')+diff.toFixed(2)}
+    }else if(predVal===null&&actVal!==null){
+      diffCls='cmp-warn';diffStr='NEW';
+    }else if(predVal!==null&&actVal===null){
+      diffCls='cmp-warn';diffStr='MISSING';
+    }
+    // Show matchType if it was a fuzzy/value match
+    var actMt=actField&&actField.matchType&&actField.matchType!=='regex'?actField.matchType:null;
+
+    h+='<div class="cmp-row">';
+    h+='<span class="cmp-label">'+(FIELD_NAMES[cf.key]||cf.key)+'</span>';
+    h+='<span class="cmp-val" style="color:var(--tx2)">'+(predVal!==null?fmt(predVal):'\u2014')+'</span>';
+    h+='<span class="cmp-val">'+(actVal!==null?fmt(actVal)+(actMt?' <span class="badge badge-'+(actMt.indexOf('value')>=0?'pu':(actMt.indexOf('rate')>=0?'bl':'or'))+'" style="font-size:8px">'+actMt+'</span>':''):'\u2014')+'</span>';
+    h+='<span class="cmp-diff '+diffCls+'">'+diffStr+'</span>';
+    h+='</div>';
+  });
+
+  // Show unexpected items from actual payslip not in prediction
+  var unexpectedFields=[];
+  Object.keys(f).forEach(function(k){
+    if(!pred.hasOwnProperty(k)&&['payment'].indexOf(LABELS.find(function(l){return l.field===k})||{}).section>=0){
+      unexpectedFields.push(k);
+    }
+  });
+
+  h+='</div>'; // end comparison table
+
+  // Possible explanations
+  if(netDiff!==null&&!netOK){
+    h+='<div style="margin-top:14px"><div class="qa-q" style="font-size:12px">\uD83D\uDD0D Possible reasons for the difference:</div>';
+    h+='<div style="font-size:11px;color:var(--tx2);line-height:1.7;padding:8px 0">';
+    if(Math.abs(netDiff)>50)h+='\u2022 Check if your <strong>tax code</strong> changed mid-year<br>';
+    h+='\u2022 Compare hours worked \u2014 did you work different shifts than planned?<br>';
+    if(f.backPay)h+='\u2022 Your payslip includes <strong>back pay / arrears</strong> which wouldn\'t be in the prediction<br>';
+    if(f.bonus&&!pred.bonus)h+='\u2022 Your payslip has a <strong>bonus</strong> that wasn\'t predicted \u2014 add it as an extra in the period<br>';
+    h+='\u2022 Check rounding differences \u2014 small amounts (\u00a30.01\u20130.50) are normal<br>';
+    h+='\u2022 If consistently off, check your <strong>OT rules</strong> and <strong>shift allowance %</strong> in Settings';
+    h+='</div></div>';
+  }
+
+  h+='</div>'; // end card
+
+  // Unmatched
+  if(parsed.unmatched.length){
+    h+='<div class="cd fade-up" style="border-left:3px solid var(--or)"><h3>Unmatched Lines</h3>';
+    h+='<div class="ib ib-or">These payslip lines weren\'t recognised. They might be employer-specific items \u2014 add them as extras in the relevant period.</div>';
+    parsed.unmatched.forEach(function(u){h+='<div class="field-row" style="border-color:rgba(245,158,11,.15)"><span class="f-label" style="color:var(--or2)">'+escHtml(u.label)+'</span><span class="f-value">'+escHtml(u.value)+'</span></div>'});
+    h+='</div>';
+  }
+
+  // Raw text
+  h+='<div style="margin-top:8px"><div style="cursor:pointer;font-size:11px;color:var(--tx3);font-weight:600" onclick="var el=document.getElementById(\'rawCheck\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'">&#9654; Show raw text</div>';
+  h+='<div class="raw-text" id="rawCheck" style="display:none;margin-top:8px">'+escHtml(parsed.raw)+'</div></div>';
+
+  // Scan another
+  h+='<div style="margin-top:14px;text-align:center"><button class="btn bg2" onclick="parsed=null;checkPrediction=null;renderCheck()">Scan Another Payslip</button></div>';
+
+  return h;
+}
+
+// ═══ DRAG & DROP ═══
+function setupDragDrop(){
+  var dz=document.getElementById('dropZone');
+  if(!dz)return;
+  ['dragenter','dragover'].forEach(function(e){dz.addEventListener(e,function(ev){ev.preventDefault();dz.classList.add('drag')})});
+  ['dragleave','drop'].forEach(function(e){dz.addEventListener(e,function(ev){ev.preventDefault();dz.classList.remove('drag')})});
+  dz.addEventListener('drop',function(ev){if(ev.dataTransfer.files.length){if(mode==='calendar')handleCalendarFile(ev.dataTransfer.files[0]);else handleFile(ev.dataTransfer.files[0])}});
+}
+
+// ═══ CALENDAR MODE ═══
+var calStep='input'; // input | processing | results
+var calRawLines=[];
+
+function parseDateStr(d){
+  if(!d)return null;
+  var m=d.match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
+  if(!m)return null;var day=+m[1],mo=+m[2],yr=+m[3];if(yr<100)yr+=2000;
+  if(yr<2020||yr>2035||mo<1||mo>12||day<1||day>31)return null;
+  return{str:String(day).padStart(2,'0')+'/'+String(mo).padStart(2,'0')+'/'+yr,iso:yr+'-'+String(mo).padStart(2,'0')+'-'+String(day).padStart(2,'0'),day:day,mo:mo,yr:yr};
+}
+
+function buildCalendarFromRows(rows){
+  var result={periods:[],weeks:[],warnings:[]};
+  var weekRows=[];
+
+  rows.forEach(function(r){
+    var tw=parseInt(r.tax_week);
+    if(!tw||tw<1||tw>53)return;
+    var ws=parseDateStr(r.week_start);
+    var we=parseDateStr(r.week_end);
+    if(!ws||!we)return;
+
+    var wim=r.weeks_in_month?parseInt(r.weeks_in_month):null;
+    if(wim&&(wim<3||wim>6))wim=null;
+    var ml=r.payroll_month||null;
+    if(ml&&!/[a-z]/i.test(ml))ml=null;
+    var pd=parseDateStr(r.monthly_pay_date);
+    var wp=parseDateStr(r.weekly_pay_date);
+    var isEnd=!!(wim||ml);
+
+    weekRows.push({taxWeek:tw,weekStart:ws,weekEnd:we,weeksInMonth:wim,
+      monthLabel:ml,monthlyPayDate:pd,weeklyPayDate:wp,isMonthEnd:isEnd});
+  });
+
+  // Sort by date
+  weekRows.sort(function(a,b){
+    return new Date(a.weekStart.yr,a.weekStart.mo-1,a.weekStart.day)-
+           new Date(b.weekStart.yr,b.weekStart.mo-1,b.weekStart.day);
+  });
+  // Dedup
+  var seen={};
+  weekRows=weekRows.filter(function(r){var k=r.weekStart.iso;if(seen[k])return false;seen[k]=true;return true});
+  result.weeks=weekRows;
+
+  // Group into periods
+  var periods=[],grp=[];
+  weekRows.forEach(function(r){
+    grp.push(r);
+    if(r.isMonthEnd){
+      periods.push({month:r.monthLabel||'Period '+(periods.length+1),weeksInPeriod:r.weeksInMonth||grp.length,
+        taxWeeks:grp.map(function(g){return g.taxWeek}),periodStart:grp[0].weekStart,periodEnd:grp[grp.length-1].weekEnd,
+        payDate:r.monthlyPayDate,weeklyPayDates:grp.map(function(g){return g.weeklyPayDate}).filter(Boolean),rows:grp});
+      grp=[];
+    }
+  });
+  if(grp.length)periods.push({month:'(Partial)',weeksInPeriod:grp.length,taxWeeks:grp.map(function(g){return g.taxWeek}),
+    periodStart:grp[0].weekStart,periodEnd:grp[grp.length-1].weekEnd,payDate:null,
+    weeklyPayDates:grp.map(function(g){return g.weeklyPayDate}).filter(Boolean),rows:grp,partial:true});
+  result.periods=periods;
+
+  var t4=0,t5=0;
+  periods.forEach(function(p){if(p.weeksInPeriod===4)t4++;if(p.weeksInPeriod===5)t5++});
+  result.summary={totalWeeks:weekRows.length,totalPeriods:periods.length,fourWeekPeriods:t4,fiveWeekPeriods:t5};
+  return result;
+}
+
+// Send image to Claude API for table extraction
+function extractCalendarWithAI(base64Data,mediaType){
+  showProc('Sending to AI for table extraction...',40);
+  return fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:8000,
+      messages:[{role:'user',content:[
+        {type:'image',source:{type:'base64',media_type:mediaType,data:base64Data}},
+        {type:'text',text:'Extract the payroll calendar table from this image. Return ONLY a JSON array of objects, one per row. Each object must have these exact keys:\n- tax_week (number 1-53)\n- week_start (date as DD/MM/YYYY)\n- week_end (date as DD/MM/YYYY)\n- weeks_in_month (number 4 or 5, or null if empty for that row)\n- payroll_month (string like "Jan-26" or null if empty)\n- monthly_pay_date (date as DD/MM/YYYY or null if empty)\n- weekly_pay_date (date as DD/MM/YYYY or null if empty)\n\nIMPORTANT: Every row in the table should be extracted, including rows where only tax_week, week_start, week_end and weekly_pay_date are filled in. The weeks_in_month, payroll_month and monthly_pay_date fields are only populated on the last row of each monthly group.\n\nReturn ONLY the JSON array, no markdown, no backticks, no explanation.'}
+      ]}]
+    })
+  }).then(function(r){
+    if(!r.ok)return r.text().then(function(t){throw new Error('API error '+r.status+': '+t.substring(0,200))});
+    return r.json();
+  }).then(function(data){
+    showProc('Parsing AI response...',80);
+    if(data.error)throw new Error('API: '+(data.error.message||JSON.stringify(data.error)));
+    if(!data.content||!data.content.length)throw new Error('Empty response from API');
+    var text=data.content.map(function(c){return c.text||''}).join('');
+    text=text.replace(/```json\s*/g,'').replace(/```\s*/g,'').trim();
+    try{return JSON.parse(text)}catch(e){throw new Error('Failed to parse AI response as JSON: '+text.substring(0,100)+'...')}
+  });
+}
+
+function extractCalendarFromPDF(file){
+  return extractTextFromPDF(file).then(function(text){
+    showProc('Sending to AI for parsing...',40);
+    return fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:4000,
+        messages:[{role:'user',content:
+          'Extract the payroll calendar from this text. Return ONLY a JSON array of objects, one per row. Each object must have these exact keys:\n- tax_week (number 1-53)\n- week_start (date as DD/MM/YYYY)\n- week_end (date as DD/MM/YYYY)\n- weeks_in_month (number 4 or 5, or null if empty)\n- payroll_month (string like "Jan-26" or null if empty)\n- monthly_pay_date (date as DD/MM/YYYY or null if empty)\n- weekly_pay_date (date as DD/MM/YYYY or null if empty)\n\nExtract ALL rows. Return ONLY the JSON array.\n\nText:\n'+text
+        }]
+      })
+    }).then(function(r){return r.json()})
+    .then(function(data){
+      showProc('Parsing AI response...',80);
+      var text2=data.content.map(function(c){return c.text||''}).join('');
+      text2=text2.replace(/```json\s*/g,'').replace(/```\s*/g,'').trim();
+      return JSON.parse(text2);
+    });
+  });
+}
+
+function renderCalendar(){
+  var h='';
+  var main=document.getElementById('mainArea');
+
+  if(calStep==='input'){
+    h+='<div class="cd fade-up" style="border-left:3px solid var(--pu)">';
+    h+='<h3>\uD83D\uDCC5 Import Payroll Calendar</h3>';
+    h+='<div class="ib ib-pu" style="margin-bottom:16px">Upload screenshots or a PDF of your payroll calendar. AI will read the table and extract period dates, pay dates, and weekly boundaries automatically.</div>';
+
+    h+='<div class="upload-zone" id="dropZone" onclick="document.getElementById(\'fileInput\').click()">';
+    h+='<div class="uz-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>';
+    h+='<h4>Drop calendar image(s) or PDF here</h4><p>Select multiple files for long calendars</p>';
+    h+='<input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.bmp,.tiff" style="display:none" multiple onchange="processCalendarUploads(this.files)">';
+    h+='</div>';
+
+    // Show errors
+    if(calErrors&&calErrors.length){
+      h+='<div class="ib ib-rd" style="margin-top:12px"><strong>Errors:</strong><br>';
+      calErrors.forEach(function(e){h+=escHtml(e)+'<br>'});
+      h+='</div>';
+    }
+
+    // Queue indicator
+    if(calAllRows&&calAllRows.length){
+      h+='<div class="ib ib-gn" style="margin-top:12px">'+calAllRows.length+' rows extracted so far from '+calFilesDone+' file(s). ';
+      h+='<button class="btn" style="margin-left:8px;padding:4px 14px;font-size:11px" onclick="finaliseCalendar()">View Results</button> ';
+      h+='<span style="font-size:11px;color:var(--tx3)">or add more files</span></div>';
+    }
+
+    // Paste fallback
+    h+='<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--bd)">';
+    h+='<h4 style="font-size:12px;color:var(--tx2);margin-bottom:8px">Alternative: Paste JSON directly</h4>';
+    h+='<p style="font-size:11px;color:var(--tx3);margin-bottom:8px">If upload doesn\'t work, you can paste calendar data as a JSON array. Each object needs: tax_week, week_start, week_end, weeks_in_month, payroll_month, monthly_pay_date, weekly_pay_date</p>';
+    h+='<textarea id="calPasteJson" placeholder=\'[{"tax_week":"35","week_start":"29/11/2025","week_end":"05/12/2025","weeks_in_month":null,"payroll_month":null,"monthly_pay_date":null,"weekly_pay_date":"11/12/2025"}, ...]\' style="width:100%;min-height:80px;background:var(--s2);border:1px solid var(--bd);border-radius:var(--rs);color:var(--tx1);font-family:\'Geist Mono\',monospace;font-size:10px;padding:10px;resize:vertical;box-sizing:border-box"></textarea>';
+    h+='<button class="btn bg2" style="margin-top:6px" onclick="parseCalendarPasteJson()">Parse JSON</button>';
+    h+='</div>';
+
+    h+='<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--bd);text-align:center">';
+    h+='<button class="btn bg2" onclick="loadCalendarDemo()">Try Demo Data</button></div>';
+    h+='</div>';
+
+  } else if(calStep==='results'){
+    var cal=calendarData;
+
+    h+='<div class="sg fade-up" style="grid-template-columns:repeat(4,1fr)">';
+    h+='<div class="st"><div class="st-l">Periods</div><div class="st-v" style="color:var(--pu2)">'+cal.summary.totalPeriods+'</div></div>';
+    h+='<div class="st"><div class="st-l">Weeks</div><div class="st-v">'+cal.summary.totalWeeks+'</div></div>';
+    h+='<div class="st"><div class="st-l">4-Wk Months</div><div class="st-v">'+cal.summary.fourWeekPeriods+'</div></div>';
+    h+='<div class="st"><div class="st-l">5-Wk Months</div><div class="st-v">'+cal.summary.fiveWeekPeriods+'</div></div>';
+    h+='</div>';
+
+    // Period table
+    h+='<div class="cd fade-up" style="border-left:3px solid var(--pu)">';
+    h+='<h3>\uD83D\uDCC5 Extracted Periods</h3>';
+    h+='<div style="overflow-x:auto;-webkit-overflow-scrolling:touch">';
+    h+='<table style="width:100%;min-width:520px;border-collapse:collapse;font-size:12px">';
+    h+='<thead><tr style="background:var(--s2);font-size:9px;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px">';
+    h+='<th style="padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd)">Month</th>';
+    h+='<th style="padding:8px 6px;text-align:center;border-bottom:1px solid var(--bd)">Wks</th>';
+    h+='<th style="padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd)">Period Start</th>';
+    h+='<th style="padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd)">Period End</th>';
+    h+='<th style="padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd)">Pay Date</th>';
+    h+='<th style="padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd)">Tax Weeks</th>';
+    h+='</tr></thead><tbody>';
+    cal.periods.forEach(function(p,idx){
+      var bg=idx%2===0?'var(--s)':'transparent';
+      h+='<tr style="background:'+bg+(p.partial?';opacity:.5':'')+'">';
+      h+='<td style="padding:8px 10px;font-weight:600;color:var(--pu2);border-bottom:1px solid var(--bd);white-space:nowrap">'+escHtml(p.month)+'</td>';
+      h+='<td style="padding:8px 6px;text-align:center;color:var(--tx2);border-bottom:1px solid var(--bd)">'+p.weeksInPeriod+'</td>';
+      h+='<td style="padding:8px 10px;font-family:\'Geist Mono\',monospace;font-size:11px;color:var(--tx2);border-bottom:1px solid var(--bd);white-space:nowrap">'+(p.periodStart?p.periodStart.str:'\u2014')+'</td>';
+      h+='<td style="padding:8px 10px;font-family:\'Geist Mono\',monospace;font-size:11px;color:var(--tx2);border-bottom:1px solid var(--bd);white-space:nowrap">'+(p.periodEnd?p.periodEnd.str:'\u2014')+'</td>';
+      h+='<td style="padding:8px 10px;font-family:\'Geist Mono\',monospace;font-size:11px;color:'+(p.payDate?'var(--gn2)':'var(--tx3)')+';border-bottom:1px solid var(--bd);white-space:nowrap">'+(p.payDate?p.payDate.str:'\u2014')+'</td>';
+      h+='<td style="padding:8px 10px;font-size:10px;color:var(--tx3);border-bottom:1px solid var(--bd);white-space:nowrap">'+p.taxWeeks.join(', ')+'</td>';
+      h+='</tr>';
+    });
+    h+='</tbody></table></div></div>';
+
+    // Weekly detail
+    h+='<div class="cd fade-up" style="border-left:3px solid var(--bl)">';
+    h+='<h3 style="cursor:pointer" onclick="var el=document.getElementById(\'weeklyDetail\');el.style.display=el.style.display===\'none\'?\'block\':\'none\'">\uD83D\uDCCB Weekly Detail <span style="font-size:10px;color:var(--tx3);font-weight:400">(tap to expand)</span></h3>';
+    h+='<div id="weeklyDetail" style="display:none;overflow-x:auto;-webkit-overflow-scrolling:touch;max-height:400px;overflow-y:auto">';
+    h+='<table style="width:100%;min-width:480px;border-collapse:collapse;font-size:11px;font-family:\'Geist Mono\',monospace">';
+    h+='<thead><tr style="background:var(--s2);font-size:9px;font-weight:700;color:var(--tx3);text-transform:uppercase;position:sticky;top:0">';
+    h+='<th style="padding:5px 8px;text-align:left">Wk</th><th style="padding:5px 8px;text-align:left">Start</th>';
+    h+='<th style="padding:5px 8px;text-align:left">End</th><th style="padding:5px 8px;text-align:left">Weekly Pay</th>';
+    h+='<th style="padding:5px 8px;text-align:left">Month</th><th style="padding:5px 8px;text-align:left">Monthly Pay</th>';
+    h+='</tr></thead><tbody>';
+    cal.weeks.forEach(function(w){
+      var bg=w.isMonthEnd?'rgba(139,92,246,.1)':'transparent';
+      h+='<tr style="background:'+bg+'">';
+      h+='<td style="padding:4px 8px;color:'+(w.isMonthEnd?'var(--pu2)':'var(--tx3)')+';font-weight:'+(w.isMonthEnd?'700':'400')+'">'+w.taxWeek+'</td>';
+      h+='<td style="padding:4px 8px;color:var(--tx2)">'+(w.weekStart?w.weekStart.str:'')+'</td>';
+      h+='<td style="padding:4px 8px;color:var(--tx2)">'+(w.weekEnd?w.weekEnd.str:'')+'</td>';
+      h+='<td style="padding:4px 8px;color:var(--gn2)">'+(w.weeklyPayDate?w.weeklyPayDate.str:'')+'</td>';
+      h+='<td style="padding:4px 8px;color:var(--pu2);font-weight:600">'+(w.monthLabel||'')+'</td>';
+      h+='<td style="padding:4px 8px;color:var(--gn2)">'+(w.monthlyPayDate?w.monthlyPayDate.str:'')+'</td>';
+      h+='</tr>';
+    });
+    h+='</tbody></table></div></div>';
+
+    // Export JSON
+    h+='<div class="cd fade-up" style="border-left:3px solid var(--gn)">';
+    h+='<h3>\u2B07 Export for App</h3>';
+    var exp=cal.periods.filter(function(p){return !p.partial}).map(function(p){
+      return{month:p.month,weeks:p.weeksInPeriod,start:p.periodStart?p.periodStart.iso:null,end:p.periodEnd?p.periodEnd.iso:null,payDate:p.payDate?p.payDate.iso:null,taxWeeks:p.taxWeeks};
+    });
+    var json=JSON.stringify(exp,null,2);
+    h+='<div class="ib ib-gn" style="margin-bottom:12px">'+exp.length+' complete periods ready to import.</div>';
+    h+='<pre style="background:var(--s2);border:1px solid var(--bd);border-radius:var(--rs);padding:14px;font-size:11px;font-family:\'Geist Mono\',monospace;color:var(--tx2);overflow-x:auto;max-height:250px;overflow-y:auto;white-space:pre-wrap" id="calExport">'+escHtml(json)+'</pre>';
+    h+='<button class="btn" style="margin-top:8px" onclick="navigator.clipboard.writeText(document.getElementById(\'calExport\').textContent);this.textContent=\'Copied!\';var b=this;setTimeout(function(){b.textContent=\'Copy JSON\'},1500)">Copy JSON</button>';
+    h+='</div>';
+
+    h+='<div style="text-align:center;margin-top:16px">';
+    h+='<button class="btn bg2" onclick="calStep=\'input\';calendarData=null;calAllRows=null;calFilesDone=0;renderCalendar()">Start Over</button></div>';
+  }
+  main.innerHTML=h;
+  if(calStep==='input')setupDropZone();
+}
+
+var calAllRows=null;
+var calFilesDone=0;
+var calErrors=[];
+
+function processCalendarUploads(files){
+  if(!files||!files.length)return;
+  if(!calAllRows)calAllRows=[];
+  calErrors=[];
+  var total=files.length,idx=0;
+  document.getElementById('mainArea').innerHTML='';
+  document.getElementById('processingCard').style.display='block';
+  showProc('Processing file 1 of '+total+'...',5);
+
+  function next(){
+    if(idx>=total){
+      calFilesDone+=total;
+      document.getElementById('processingCard').style.display='none';
+      if(calAllRows.length){
+        finaliseCalendar();
+      } else {
+        // Show error
+        calStep='input';
+        renderCalendar();
+        var errMsg=calErrors.length?calErrors.join('\n'):'No data extracted. The AI could not read the calendar.';
+        alert('Extraction failed:\n\n'+errMsg);
+      }
+      return;
+    }
+    var file=files[idx];
+    var ext=file.name.split('.').pop().toLowerCase();
+    showProc('Processing '+(idx+1)+'/'+total+': '+file.name+'...',10+Math.round(idx/total*70));
+
+    var p;
+    if(ext==='pdf'){
+      p=extractCalendarFromPDF(file);
+    } else {
+      p=new Promise(function(resolve,reject){
+        var reader=new FileReader();
+        reader.onload=function(){
+          var b64=reader.result.split(',')[1];
+          var mt=file.type||'image/jpeg';
+          extractCalendarWithAI(b64,mt).then(resolve).catch(reject);
+        };
+        reader.onerror=function(){reject(new Error('Failed to read file'))};
+        reader.readAsDataURL(file);
+      });
+    }
+
+    p.then(function(rows){
+      if(Array.isArray(rows)){
+        calAllRows=calAllRows.concat(rows);
+        showProc('Got '+rows.length+' rows from '+file.name,10+Math.round((idx+1)/total*70));
+      } else {
+        calErrors.push(file.name+': Response was not an array');
+      }
+      idx++;next();
+    }).catch(function(err){
+      calErrors.push(file.name+': '+err.message);
+      showProc('Error with '+file.name,10+Math.round((idx+1)/total*70));
+      idx++;next();
+    });
+  }
+  next();
+}
+
+function handleCalendarFile(file){if(file)processCalendarUploads([file])}
+function handleCalendarFiles(files){if(files)processCalendarUploads(files)}
+
+function parseCalendarPasteJson(){
+  var ta=document.getElementById('calPasteJson');
+  if(!ta||!ta.value.trim()){alert('Paste JSON data first');return}
+  try{
+    var rows=JSON.parse(ta.value.trim());
+    if(!Array.isArray(rows))throw new Error('Expected a JSON array');
+    calAllRows=rows;
+    calFilesDone=1;
+    finaliseCalendar();
+  }catch(e){alert('Invalid JSON: '+e.message)}
+}
+
+function finaliseCalendar(){
+  if(!calAllRows||!calAllRows.length){
+    alert('No data extracted yet. Upload a calendar image.');return;
+  }
+  calendarData=buildCalendarFromRows(calAllRows);
+  calStep='results';
+  renderCalendar();
+}
+
+function loadCalendarDemo(){
+  // Hardcoded clean demo data
+  calAllRows=[
+    {tax_week:'35',week_start:'29/11/2025',week_end:'05/12/2025',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'11/12/2025'},
+    {tax_week:'36',week_start:'06/12/2025',week_end:'12/12/2025',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'18/12/2025'},
+    {tax_week:'37',week_start:'13/12/2025',week_end:'19/12/2025',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'24/12/2025'},
+    {tax_week:'38',week_start:'20/12/2025',week_end:'26/12/2025',weeks_in_month:'4',payroll_month:'Jan-26',monthly_pay_date:'28/01/2026',weekly_pay_date:'02/01/2026'},
+    {tax_week:'39',week_start:'27/12/2025',week_end:'02/01/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'08/01/2026'},
+    {tax_week:'40',week_start:'03/01/2026',week_end:'09/01/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'15/01/2026'},
+    {tax_week:'41',week_start:'10/01/2026',week_end:'16/01/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'22/01/2026'},
+    {tax_week:'42',week_start:'17/01/2026',week_end:'23/01/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'29/01/2026'},
+    {tax_week:'43',week_start:'24/01/2026',week_end:'30/01/2026',weeks_in_month:'5',payroll_month:'Feb-26',monthly_pay_date:'27/02/2026',weekly_pay_date:'12/02/2026'},
+    {tax_week:'44',week_start:'31/01/2026',week_end:'06/02/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'12/02/2026'},
+    {tax_week:'45',week_start:'07/02/2026',week_end:'13/02/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'19/02/2026'},
+    {tax_week:'46',week_start:'14/02/2026',week_end:'20/02/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'26/02/2026'},
+    {tax_week:'47',week_start:'21/02/2026',week_end:'27/02/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'05/03/2026'},
+    {tax_week:'48',week_start:'28/02/2026',week_end:'06/03/2026',weeks_in_month:'5',payroll_month:'Mar-26',monthly_pay_date:'27/03/2026',weekly_pay_date:'12/03/2026'},
+    {tax_week:'49',week_start:'07/03/2026',week_end:'13/03/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'19/03/2026'},
+    {tax_week:'50',week_start:'14/03/2026',week_end:'20/03/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'26/03/2026'},
+    {tax_week:'51',week_start:'21/03/2026',week_end:'27/03/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'02/04/2026'},
+    {tax_week:'52',week_start:'28/03/2026',week_end:'03/04/2026',weeks_in_month:'4',payroll_month:'Apr-26',monthly_pay_date:'28/04/2026',weekly_pay_date:'09/04/2026'},
+    {tax_week:'1',week_start:'04/04/2026',week_end:'10/04/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'16/04/2026'},
+    {tax_week:'2',week_start:'11/04/2026',week_end:'17/04/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'23/04/2026'},
+    {tax_week:'3',week_start:'18/04/2026',week_end:'24/04/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'30/04/2026'},
+    {tax_week:'4',week_start:'25/04/2026',week_end:'01/05/2026',weeks_in_month:'4',payroll_month:'May-26',monthly_pay_date:'28/05/2026',weekly_pay_date:'08/05/2026'},
+    {tax_week:'5',week_start:'02/05/2026',week_end:'08/05/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'14/05/2026'},
+    {tax_week:'6',week_start:'09/05/2026',week_end:'15/05/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'21/05/2026'},
+    {tax_week:'7',week_start:'16/05/2026',week_end:'22/05/2026',weeks_in_month:null,payroll_month:null,monthly_pay_date:null,weekly_pay_date:'29/05/2026'},
+    {tax_week:'8',week_start:'23/05/2026',week_end:'29/05/2026',weeks_in_month:'4',payroll_month:'Jun-26',monthly_pay_date:'26/06/2026',weekly_pay_date:'04/06/2026'}
+  ];
+  calFilesDone=1;
+  finaliseCalendar();
+}
+
+// ═══ INIT ═══
+renderMode();
+</script>
+</body>
+</html>
